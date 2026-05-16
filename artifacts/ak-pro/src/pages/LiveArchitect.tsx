@@ -1,12 +1,40 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Bot, User, Sparkles, Loader2 } from "lucide-react";
+import { Send, Bot, User, Sparkles, Loader2, ChevronRight, RotateCcw } from "lucide-react";
 import { useCreateOpenaiConversation } from "@workspace/api-client-react";
 
 interface Msg { role: "user" | "assistant"; content: string; }
 
-const DESIGN_MODES = ["Facade Design", "Space Planning", "Material Selection", "Engineering Review"];
+const DESIGN_MODES = [
+  { id: "Facade Design",       emoji: "🏢", desc: "Cladding, glazing & skin systems" },
+  { id: "Space Planning",      emoji: "📐", desc: "Layouts, circulation & zoning" },
+  { id: "Material Selection",  emoji: "🧱", desc: "Materials, finishes & sustainability" },
+  { id: "Engineering Review",  emoji: "⚙️", desc: "Structural, MEP & systems analysis" },
+];
+
+const SUGGESTED: Record<string, string[]> = {
+  "Facade Design": [
+    "Suggest a unitized curtain wall for a coastal high-rise",
+    "Compare ACP vs GRC for a mixed-use tower",
+    "Design a parametric sun-shading screen facade",
+  ],
+  "Space Planning": [
+    "Optimize a 2,000m² open-plan office layout",
+    "Design a double-height lobby sequence for a hotel",
+    "Suggest circulation for a hospital emergency wing",
+  ],
+  "Material Selection": [
+    "Best materials for a desert climate facade",
+    "Sustainable alternatives to traditional concrete",
+    "Specify external insulation for a cold-climate building",
+  ],
+  "Engineering Review": [
+    "Review transfer slab feasibility for 20-story tower",
+    "Analyze curtain wall wind load for coastal zone",
+    "Evaluate podium structure for mixed-use development",
+  ],
+};
 
 export default function LiveArchitect() {
   const [convId, setConvId]         = useState<number | null>(null);
@@ -66,6 +94,11 @@ export default function LiveArchitect() {
     } finally { setStreaming(false); setStreamTxt(""); }
   };
 
+  const resetSession = () => {
+    setConvId(null);
+    setMsgs([{ role: "assistant", content: "مساء الخير يا هندسة. I'm your Live Architect — ready to design, analyze, and push your vision to the limit. What are we building today?" }]);
+  };
+
   const shapes = [
     "polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)",
     "polygon(30% 0%,70% 0%,100% 30%,100% 70%,70% 100%,30% 100%,0% 70%,0% 30%)",
@@ -92,10 +125,10 @@ export default function LiveArchitect() {
           initial={{ x: -16, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
           transition={{ duration: 0.35 }}
           className="glass-panel"
-          style={{ width: 256, flexShrink: 0, display: "flex", flexDirection: "column", borderRight: "1px solid rgba(255,255,255,0.06)", zIndex: 10, padding: "24px" }}
+          style={{ width: 260, flexShrink: 0, display: "flex", flexDirection: "column", borderRight: "1px solid rgba(255,255,255,0.06)", zIndex: 10, padding: "24px" }}
         >
           {/* Identity */}
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
             <div className="icon-box icon-box-md icon-box-glow-md">
               <Sparkles style={{ width: 18, height: 18, color: "hsl(var(--primary))" }} />
             </div>
@@ -108,34 +141,71 @@ export default function LiveArchitect() {
             </div>
           </div>
 
-          <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))", lineHeight: "var(--lh-body)", marginBottom: "32px" }}>
+          <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))", lineHeight: "var(--lh-body)", marginBottom: "24px" }}>
             Your AI design partner. Creative, knowledgeable, and always pushing your vision further.
           </p>
 
           {/* Design modes */}
-          <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: "12px" }}>Design Modes</p>
-          <div style={{ display: "flex", flexDirection: "column", gap: "6px", flex: 1 }}>
+          <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: "10px" }}>Design Mode</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: "5px", marginBottom: "24px" }}>
             {DESIGN_MODES.map(m => (
               <button
-                key={m} onClick={() => setMode(m)}
+                key={m.id} onClick={() => setMode(m.id)}
                 className="ds-small"
                 style={{
-                  padding: "10px 14px", borderRadius: "10px", textAlign: "left", cursor: "pointer",
-                  background: mode === m ? "rgba(201,162,39,0.08)" : "transparent",
-                  border: mode === m ? "1px solid rgba(201,162,39,0.25)" : "1px solid rgba(255,255,255,0.05)",
-                  color: mode === m ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))",
-                  fontWeight: mode === m ? 600 : 400,
+                  padding: "10px 12px", borderRadius: "10px", textAlign: "left", cursor: "pointer",
+                  background: mode === m.id ? "rgba(201,162,39,0.08)" : "transparent",
+                  border: mode === m.id ? "1px solid rgba(201,162,39,0.25)" : "1px solid rgba(255,255,255,0.05)",
                   transition: "all var(--dur-fast)",
                 }}
               >
-                {m}
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "2px" }}>
+                  <span style={{ fontSize: "14px" }}>{m.emoji}</span>
+                  <span style={{ fontWeight: 600, color: mode === m.id ? "hsl(var(--primary))" : "hsl(var(--foreground))" }}>{m.id}</span>
+                </div>
+                <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", paddingLeft: "22px", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{m.desc}</p>
               </button>
             ))}
           </div>
 
+          {/* Suggested prompts */}
+          <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: "10px" }}>Try These</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: "5px", flex: 1, overflowY: "auto" }}>
+            <AnimatePresence>
+              {SUGGESTED[mode]?.map((s, i) => (
+                <motion.button
+                  key={`${mode}-${i}`}
+                  initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }}
+                  transition={{ delay: i * 0.06 }}
+                  onClick={() => send(s)}
+                  disabled={isStreaming}
+                  className="ds-caption"
+                  style={{
+                    textAlign: "left", padding: "8px 10px", borderRadius: "8px",
+                    border: "1px solid rgba(255,255,255,0.05)", background: "transparent",
+                    color: "hsl(var(--muted-foreground))", cursor: "pointer",
+                    display: "flex", alignItems: "flex-start", gap: "7px",
+                    transition: "all var(--dur-fast)", textTransform: "none", letterSpacing: 0, fontWeight: 400,
+                    lineHeight: "var(--lh-body)",
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(201,162,39,0.2)"; e.currentTarget.style.color = "hsl(var(--foreground))"; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.05)"; e.currentTarget.style.color = "hsl(var(--muted-foreground))"; }}
+                >
+                  <ChevronRight style={{ width: 11, height: 11, color: "hsl(var(--primary))", flexShrink: 0, marginTop: "2px" }} />
+                  {s}
+                </motion.button>
+              ))}
+            </AnimatePresence>
+          </div>
+
           {/* Stats */}
-          <div style={{ marginTop: "24px", padding: "16px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}>
-            <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: "10px" }}>Session</p>
+          <div style={{ marginTop: "16px", padding: "14px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
+              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))" }}>Session</p>
+              <button onClick={resetSession} className="btn btn-ghost" style={{ padding: "2px 6px", height: "auto", fontSize: "10px", gap: "4px" }}>
+                <RotateCcw style={{ width: 10, height: 10 }} /> Reset
+              </button>
+            </div>
             {[
               { label: "Messages", val: msgs.length },
               { label: "Mode", val: mode.split(" ")[0] },
@@ -202,8 +272,14 @@ export default function LiveArchitect() {
             <div ref={bottomRef} />
           </div>
 
+          {/* Mode indicator */}
+          <div style={{ padding: "8px 32px 0", display: "flex", alignItems: "center", gap: "8px" }}>
+            <span style={{ fontSize: "13px" }}>{DESIGN_MODES.find(m => m.id === mode)?.emoji}</span>
+            <span className="ds-caption" style={{ color: "hsl(var(--primary))", textTransform: "none", letterSpacing: 0, fontWeight: 600 }}>{mode} Mode</span>
+          </div>
+
           {/* Input */}
-          <div className="glass-panel" style={{ padding: "20px 32px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+          <div className="glass-panel" style={{ padding: "16px 32px 20px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
             <div style={{ display: "flex", gap: "12px", alignItems: "flex-end", maxWidth: "760px", margin: "0 auto" }}>
               <textarea
                 value={input} onChange={e => setInput(e.target.value)}
