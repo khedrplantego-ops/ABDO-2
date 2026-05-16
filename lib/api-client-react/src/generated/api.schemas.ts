@@ -80,6 +80,24 @@ export interface ImageAnalysisOutput {
   recommendations: string[];
 }
 
+export interface SketchToDrawingInput {
+  /** Base64-encoded sketch drawn by the user */
+  sketchBase64: string;
+  /** Text description of the architectural intent */
+  description: string;
+  /** Type of drawing: floor-plan, elevation, section, or panel-layout */
+  drawingType: string;
+  /** Drawing scale, e.g. 1:100 */
+  scale: string;
+}
+
+export interface SketchToDrawingOutput {
+  /** Base64-encoded professional architectural drawing */
+  b64_json: string;
+  /** AI interpretation of the original sketch */
+  sketchAnalysis: string;
+}
+
 export interface Project {
   id: number;
   name: string;

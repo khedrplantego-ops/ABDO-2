@@ -208,6 +208,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/ImageAnalysisOutput"
 
+  /openai/sketch-to-drawing:
+    post:
+      operationId: sketchToDrawing
+      tags: [openai]
+      summary: Convert a hand-drawn sketch into a professional architectural drawing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SketchToDrawingInput"
+      responses:
+        "200":
+          description: Professional architectural drawing generated from sketch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SketchToDrawingOutput"
+
   /projects:
     get:
       operationId: listProjects
@@ -479,6 +498,40 @@ components:
         - structuralSystem
         - insights
         - recommendations
+
+    SketchToDrawingInput:
+      type: object
+      properties:
+        sketchBase64:
+          type: string
+          description: Base64-encoded sketch drawn by the user
+        description:
+          type: string
+          description: Text description of the architectural intent
+        drawingType:
+          type: string
+          description: "Type of drawing: floor-plan, elevation, section, or panel-layout"
+        scale:
+          type: string
+          description: "Drawing scale, e.g. 1:100"
+      required:
+        - sketchBase64
+        - description
+        - drawingType
+        - scale
+
+    SketchToDrawingOutput:
+      type: object
+      properties:
+        b64_json:
+          type: string
+          description: Base64-encoded professional architectural drawing
+        sketchAnalysis:
+          type: string
+          description: AI interpretation of the original sketch
+      required:
+        - b64_json
+        - sketchAnalysis
 
     Project:
       type: object

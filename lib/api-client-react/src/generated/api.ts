@@ -35,7 +35,9 @@ import type {
   Project,
   ProjectInput,
   ProjectStats,
-  ProjectUpdate
+  ProjectUpdate,
+  SketchToDrawingInput,
+  SketchToDrawingOutput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -784,6 +786,77 @@ export const useAnalyzeOpenaiImage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getAnalyzeOpenaiImageMutationOptions(options));
+    }
+
+export const getSketchToDrawingUrl = () => {
+
+
+
+
+  return `/api/openai/sketch-to-drawing`
+}
+
+/**
+ * @summary Convert a hand-drawn sketch into a professional architectural drawing
+ */
+export const sketchToDrawing = async (sketchToDrawingInput: SketchToDrawingInput, options?: RequestInit): Promise<SketchToDrawingOutput> => {
+
+  return customFetch<SketchToDrawingOutput>(getSketchToDrawingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      sketchToDrawingInput,)
+  }
+);}
+
+
+
+
+export const getSketchToDrawingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sketchToDrawing>>, TError,{data: BodyType<SketchToDrawingInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sketchToDrawing>>, TError,{data: BodyType<SketchToDrawingInput>}, TContext> => {
+
+const mutationKey = ['sketchToDrawing'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sketchToDrawing>>, {data: BodyType<SketchToDrawingInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  sketchToDrawing(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SketchToDrawingMutationResult = NonNullable<Awaited<ReturnType<typeof sketchToDrawing>>>
+    export type SketchToDrawingMutationBody = BodyType<SketchToDrawingInput>
+    export type SketchToDrawingMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Convert a hand-drawn sketch into a professional architectural drawing
+ */
+export const useSketchToDrawing = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sketchToDrawing>>, TError,{data: BodyType<SketchToDrawingInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sketchToDrawing>>,
+        TError,
+        {data: BodyType<SketchToDrawingInput>},
+        TContext
+      > => {
+      return useMutation(getSketchToDrawingMutationOptions(options));
     }
 
 export const getListProjectsUrl = () => {
