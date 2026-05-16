@@ -1,280 +1,224 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mic, MicOff, Send, Bot, User, Sparkles, Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useCreateOpenaiConversation, useGetOpenaiConversation, getGetOpenaiConversationQueryKey } from "@workspace/api-client-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { Send, Bot, User, Sparkles, Loader2 } from "lucide-react";
+import { useCreateOpenaiConversation } from "@workspace/api-client-react";
 
-interface Message {
-  role: "user" | "assistant";
-  content: string;
-}
+interface Msg { role: "user" | "assistant"; content: string; }
 
-const ARCHITECT_PERSONA = `You are the Live Architect AI — an expert architectural intelligence with a distinct personality. You are visionary, creative, and deeply knowledgeable about architecture, engineering, and design. You ask questions, make bold suggestions, and push creative boundaries. You understand Arabic and English. Your tone is collaborative and inspiring, like a brilliant design partner. You think in materials, light, structure, and space. Always engage actively with the design process.`;
+const DESIGN_MODES = ["Facade Design", "Space Planning", "Material Selection", "Engineering Review"];
 
 export default function LiveArchitect() {
-  const queryClient = useQueryClient();
-  const [convId, setConvId] = useState<number | null>(null);
-  const [inputText, setInputText] = useState("");
-  const [isStreaming, setIsStreaming] = useState(false);
-  const [streamingContent, setStreamingContent] = useState("");
-  const [localMessages, setLocalMessages] = useState<Message[]>([
-    { role: "assistant", content: "مساء الخير يا هندسة. I'm your Live Architect — ready to design, analyze, and push your vision to the limit. What are we building today?" }
-  ]);
-  const [isListening, setIsListening] = useState(false);
+  const [convId, setConvId]         = useState<number | null>(null);
+  const [input, setInput]           = useState("");
+  const [isStreaming, setStreaming]  = useState(false);
+  const [streamTxt, setStreamTxt]   = useState("");
+  const [mode, setMode]             = useState("Facade Design");
   const [morphPhase, setMorphPhase] = useState(0);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [msgs, setMsgs] = useState<Msg[]>([
+    { role: "assistant", content: "مساء الخير يا هندسة. I'm your Live Architect — ready to design, analyze, and push your vision to the limit. What are we building today?" },
+  ]);
+  const bottomRef = useRef<HTMLDivElement>(null);
   const createConv = useCreateOpenaiConversation();
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [localMessages, streamingContent]);
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, streamTxt]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setMorphPhase(p => (p + 1) % 4);
-    }, 3000);
-    return () => clearInterval(interval);
+    const iv = setInterval(() => setMorphPhase(p => (p + 1) % 4), 3200);
+    return () => clearInterval(iv);
   }, []);
 
-  const getConvId = async () => {
+  const getOrCreateConv = async () => {
     if (convId) return convId;
-    const conv = await createConv.mutateAsync({ data: { title: "Live Architect Session" } });
-    setConvId(conv.id);
-    return conv.id;
+    const c = await createConv.mutateAsync({ data: { title: "Live Architect Session" } });
+    setConvId(c.id);
+    return c.id;
   };
 
-  const sendMessage = async (text: string) => {
+  const send = async (text: string) => {
     if (!text.trim() || isStreaming) return;
-    setInputText("");
-
-    const newMsg: Message = { role: "user", content: text };
-    setLocalMessages(prev => [...prev, newMsg]);
-    setIsStreaming(true);
-    setStreamingContent("");
-
-    const id = await getConvId();
-
+    setInput("");
+    setMsgs(p => [...p, { role: "user", content: text }]);
+    setStreaming(true);
+    setStreamTxt("");
+    const id = await getOrCreateConv();
     try {
       const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-      const response = await fetch(`${base}/api/openai/conversations/${id}/messages`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: `[Live Architect Mode - Be creative, ask follow-up questions, suggest bold design directions]\n\n${text}` }),
+      const res = await fetch(`${base}/api/openai/conversations/${id}/messages`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: `[Live Architect Mode — ${mode}]\n\n${text}` }),
       });
-
-      const reader = response.body!.getReader();
-      const decoder = new TextDecoder();
+      const reader = res.body!.getReader();
+      const dec = new TextDecoder();
       let full = "";
-
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        const chunk = decoder.decode(value);
-        for (const line of chunk.split("\n")) {
-          if (line.startsWith("data: ")) {
-            try {
-              const data = JSON.parse(line.slice(6));
-              if (data.content) {
-                full += data.content;
-                setStreamingContent(full);
-              }
-              if (data.done) {
-                setLocalMessages(prev => [...prev, { role: "assistant", content: full }]);
-              }
-            } catch {}
-          }
+        for (const line of dec.decode(value).split("\n")) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const d = JSON.parse(line.slice(6));
+            if (d.content) { full += d.content; setStreamTxt(full); }
+            if (d.done) setMsgs(p => [...p, { role: "assistant", content: full }]);
+          } catch {}
         }
       }
-    } finally {
-      setIsStreaming(false);
-      setStreamingContent("");
-    }
+    } finally { setStreaming(false); setStreamTxt(""); }
   };
 
-  const morphShapes = [
-    "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)",
-    "polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)",
-    "polygon(50% 0%, 80% 20%, 100% 50%, 80% 80%, 50% 100%, 20% 80%, 0% 50%, 20% 20%)",
-    "polygon(20% 0%, 80% 0%, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 0% 20%)",
+  const shapes = [
+    "polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)",
+    "polygon(30% 0%,70% 0%,100% 30%,100% 70%,70% 100%,30% 100%,0% 70%,0% 30%)",
+    "polygon(50% 0%,80% 20%,100% 50%,80% 80%,50% 100%,20% 80%,0% 50%,20% 20%)",
+    "polygon(20% 0%,80% 0%,100% 20%,100% 80%,80% 100%,20% 100%,0% 80%,0% 20%)",
   ];
 
   return (
     <AppLayout>
-      <div className="relative flex h-[calc(100vh-4rem)] overflow-hidden">
-        {/* Animated 3D background */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+      <div style={{ display: "flex", height: "calc(100vh - var(--navbar-h))", overflow: "hidden" }}>
+
+        {/* Background */}
+        <div className="absolute inset-0 pointer-events-none" style={{ overflow: "hidden", zIndex: 0 }}>
           <motion.div
-            animate={{ clipPath: morphShapes[morphPhase] }}
-            transition={{ duration: 3, ease: "easeInOut" }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-40"
+            animate={{ clipPath: shapes[morphPhase] }}
+            transition={{ duration: 3.2, ease: "easeInOut" }}
+            style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 500, height: 500, background: "radial-gradient(circle,rgba(201,162,39,0.04) 0%,transparent 70%)", opacity: 0.6 }}
           />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-[size:60px_60px]" />
-          {[...Array(6)].map((_, i) => (
-            <motion.div
-              key={i}
-              animate={{
-                x: [0, Math.sin(i * 1.5) * 30, 0],
-                y: [0, Math.cos(i * 1.5) * 30, 0],
-                opacity: [0.05, 0.15, 0.05],
-              }}
-              transition={{ duration: 8 + i * 2, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute w-32 h-32 border border-primary/10 rounded-full"
-              style={{
-                left: `${10 + i * 15}%`,
-                top: `${10 + (i % 3) * 30}%`,
-              }}
-            />
-          ))}
+          <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px)", backgroundSize: "56px 56px" }} />
         </div>
 
-        {/* Left: Info Panel */}
-        <motion.div
-          initial={{ x: -20, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          className="relative z-10 w-72 glass-panel border-r border-white/5 flex flex-col p-6 gap-6"
+        {/* Left info panel */}
+        <motion.aside
+          initial={{ x: -16, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
+          transition={{ duration: 0.35 }}
+          className="glass-panel"
+          style={{ width: 256, flexShrink: 0, display: "flex", flexDirection: "column", borderRight: "1px solid rgba(255,255,255,0.06)", zIndex: 10, padding: "24px" }}
         >
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center shadow-[0_0_20px_rgba(201,162,39,0.3)]">
-                <Sparkles className="w-6 h-6 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-bold text-foreground">Live Architect</h3>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                  <span className="text-xs text-green-400">Active</span>
-                </div>
+          {/* Identity */}
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px" }}>
+            <div className="icon-box icon-box-md icon-box-glow-md">
+              <Sparkles style={{ width: 18, height: 18, color: "hsl(var(--primary))" }} />
+            </div>
+            <div>
+              <p className="ds-body" style={{ fontWeight: 700 }}>Live Architect</p>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: 2 }}>
+                <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#4ade80", animation: "pulse 2s infinite" }} />
+                <span className="ds-caption" style={{ color: "#4ade80", textTransform: "none", letterSpacing: 0 }}>Active</span>
               </div>
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Your AI design partner. Creative, knowledgeable, and always pushing your vision further.
-            </p>
           </div>
 
-          <div className="space-y-3">
-            <p className="text-xs text-muted-foreground uppercase tracking-widest font-medium">Design Modes</p>
-            {[
-              { label: "Facade Design", active: true },
-              { label: "Space Planning", active: false },
-              { label: "Material Selection", active: false },
-              { label: "Engineering Review", active: false },
-            ].map((mode) => (
-              <div
-                key={mode.label}
-                className={cn(
-                  "px-3 py-2.5 rounded-lg text-sm font-medium transition-all cursor-pointer border",
-                  mode.active
-                    ? "bg-primary/10 border-primary/30 text-primary shadow-[0_0_10px_rgba(201,162,39,0.15)]"
-                    : "border-white/5 text-muted-foreground hover:text-foreground hover:bg-white/3"
-                )}
+          <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))", lineHeight: "var(--lh-body)", marginBottom: "32px" }}>
+            Your AI design partner. Creative, knowledgeable, and always pushing your vision further.
+          </p>
+
+          {/* Design modes */}
+          <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: "12px" }}>Design Modes</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px", flex: 1 }}>
+            {DESIGN_MODES.map(m => (
+              <button
+                key={m} onClick={() => setMode(m)}
+                className="ds-small"
+                style={{
+                  padding: "10px 14px", borderRadius: "10px", textAlign: "left", cursor: "pointer",
+                  background: mode === m ? "rgba(201,162,39,0.08)" : "transparent",
+                  border: mode === m ? "1px solid rgba(201,162,39,0.25)" : "1px solid rgba(255,255,255,0.05)",
+                  color: mode === m ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))",
+                  fontWeight: mode === m ? 600 : 400,
+                  transition: "all var(--dur-fast)",
+                }}
               >
-                {mode.label}
-              </div>
+                {m}
+              </button>
             ))}
           </div>
 
-          <div className="mt-auto">
-            <div className="p-4 rounded-xl border border-white/5 bg-white/2">
-              <p className="text-xs text-muted-foreground mb-2">Session Context</p>
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Messages</span>
-                  <span className="text-foreground">{localMessages.length}</span>
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Mode</span>
-                  <span className="text-primary">Architect AI</span>
-                </div>
+          {/* Stats */}
+          <div style={{ marginTop: "24px", padding: "16px", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}>
+            <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: "10px" }}>Session</p>
+            {[
+              { label: "Messages", val: msgs.length },
+              { label: "Mode", val: mode.split(" ")[0] },
+            ].map(({ label, val }) => (
+              <div key={label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 0", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
+                <span className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0 }}>{label}</span>
+                <span className="ds-small" style={{ color: "hsl(var(--primary))", fontWeight: 600 }}>{val}</span>
               </div>
-            </div>
+            ))}
           </div>
-        </motion.div>
+        </motion.aside>
 
-        {/* Center: Chat */}
-        <div className="relative z-10 flex-1 flex flex-col overflow-hidden">
+        {/* Chat area */}
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", zIndex: 10 }}>
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-8 space-y-6">
+          <div style={{ flex: 1, overflowY: "auto", padding: "32px" }} className="space-y-5">
             <AnimatePresence initial={false}>
-              {localMessages.map((msg, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={cn("flex gap-4 max-w-3xl", msg.role === "user" ? "ml-auto flex-row-reverse" : "")}
+              {msgs.map((m, i) => (
+                <motion.div key={i} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+                  style={{ display: "flex", gap: "14px", flexDirection: m.role === "user" ? "row-reverse" : "row", maxWidth: "760px", marginLeft: m.role === "user" ? "auto" : 0 }}
                 >
-                  <div className={cn(
-                    "w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border",
-                    msg.role === "assistant"
-                      ? "bg-primary/10 border-primary/30 shadow-[0_0_15px_rgba(201,162,39,0.2)]"
-                      : "bg-secondary/10 border-white/10"
-                  )}>
-                    {msg.role === "assistant" ? (
-                      <Bot className="w-5 h-5 text-primary" />
-                    ) : (
-                      <User className="w-5 h-5 text-muted-foreground" />
-                    )}
+                  <div className={m.role === "assistant" ? "icon-box icon-box-md icon-box-glow" : ""} style={m.role !== "assistant" ? { width: 40, height: 40, borderRadius: 12, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.09)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } : { flexShrink: 0 }}>
+                    {m.role === "assistant" ? <Bot style={{ width: 18, height: 18, color: "hsl(var(--primary))" }} /> : <User style={{ width: 18, height: 18, color: "hsl(var(--muted-foreground))" }} />}
                   </div>
-                  <div className={cn(
-                    "flex-1 rounded-2xl px-5 py-4 text-sm leading-relaxed",
-                    msg.role === "assistant"
-                      ? "glass-panel rounded-tl-sm border border-white/5"
-                      : "bg-primary/10 border border-primary/20 rounded-tr-sm"
-                  )}>
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
+                  <div
+                    className="ds-body"
+                    style={{
+                      flex: 1, padding: "16px 20px",
+                      borderRadius: m.role === "assistant" ? "4px 20px 20px 20px" : "20px 4px 20px 20px",
+                      background: m.role === "user" ? "rgba(201,162,39,0.08)" : "rgba(255,255,255,0.04)",
+                      border: m.role === "user" ? "1px solid rgba(201,162,39,0.18)" : "1px solid rgba(255,255,255,0.07)",
+                      whiteSpace: "pre-wrap", lineHeight: "var(--lh-body)",
+                    }}
+                  >
+                    {m.content}
                   </div>
                 </motion.div>
               ))}
             </AnimatePresence>
 
-            {isStreaming && streamingContent && (
-              <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4 max-w-3xl">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center shadow-[0_0_15px_rgba(201,162,39,0.3)] animate-pulse">
-                  <Bot className="w-5 h-5 text-primary" />
+            {isStreaming && streamTxt && (
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} style={{ display: "flex", gap: "14px", maxWidth: "760px" }}>
+                <div className="icon-box icon-box-md icon-box-glow-md" style={{ flexShrink: 0, animation: "pulse 1s infinite" }}>
+                  <Bot style={{ width: 18, height: 18, color: "hsl(var(--primary))" }} />
                 </div>
-                <div className="flex-1 glass-panel rounded-2xl rounded-tl-sm px-5 py-4 text-sm leading-relaxed border border-white/5">
-                  <p className="whitespace-pre-wrap">{streamingContent}<span className="inline-block w-1.5 h-4 bg-primary/70 ml-0.5 animate-pulse rounded-sm" /></p>
+                <div className="ds-body" style={{ flex: 1, padding: "16px 20px", borderRadius: "4px 20px 20px 20px", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", whiteSpace: "pre-wrap", lineHeight: "var(--lh-body)" }}>
+                  {streamTxt}<span style={{ display: "inline-block", width: 6, height: 16, background: "hsl(var(--primary) / 0.7)", marginLeft: 2, borderRadius: 2, animation: "pulse 0.8s infinite" }} />
                 </div>
               </motion.div>
             )}
 
-            {isStreaming && !streamingContent && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-4">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
-                  <Loader2 className="w-5 h-5 text-primary animate-spin" />
+            {isStreaming && !streamTxt && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: "flex", gap: "14px" }}>
+                <div className="icon-box icon-box-md" style={{ flexShrink: 0 }}>
+                  <Loader2 style={{ width: 18, height: 18, color: "hsl(var(--primary))", animation: "spin 1s linear infinite" }} />
                 </div>
-                <div className="glass-panel rounded-2xl rounded-tl-sm px-5 py-4 flex gap-1.5 items-center">
+                <div style={{ padding: "14px 18px", borderRadius: "4px 20px 20px 20px", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", display: "flex", gap: 7, alignItems: "center" }}>
                   {[0, 1, 2].map(i => (
-                    <div key={i} className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />
+                    <div key={i} style={{ width: 8, height: 8, borderRadius: "50%", background: "hsl(var(--primary) / 0.6)", animation: `bounce 1s ${i * 0.14}s infinite` }} />
                   ))}
                 </div>
               </motion.div>
             )}
-            <div ref={messagesEndRef} />
+            <div ref={bottomRef} />
           </div>
 
           {/* Input */}
-          <div className="p-6 border-t border-white/5 glass-panel">
-            <div className="flex items-end gap-3 max-w-3xl mx-auto">
+          <div className="glass-panel" style={{ padding: "20px 32px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+            <div style={{ display: "flex", gap: "12px", alignItems: "flex-end", maxWidth: "760px", margin: "0 auto" }}>
               <textarea
-                data-testid="input-live-architect"
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(inputText); }
-                }}
+                value={input} onChange={e => setInput(e.target.value)}
+                onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
                 placeholder="Talk to your architect... describe your vision, ask design questions, request analysis"
-                className="flex-1 bg-transparent border border-white/10 rounded-xl px-5 py-3.5 text-sm text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:border-primary/50 transition-colors min-h-[52px] max-h-[140px]"
+                className="ds-textarea"
                 rows={1}
+                style={{ flex: 1, minHeight: 48, maxHeight: 140 }}
               />
               <button
-                data-testid="button-send-live"
-                onClick={() => sendMessage(inputText)}
-                disabled={!inputText.trim() || isStreaming}
-                className="p-4 rounded-xl bg-primary text-background disabled:opacity-40 hover:bg-primary/80 transition-all shadow-[0_0_20px_rgba(201,162,39,0.3)] hover:shadow-[0_0_40px_rgba(201,162,39,0.5)]"
+                onClick={() => send(input)} disabled={!input.trim() || isStreaming}
+                className="btn btn-primary btn-md"
+                style={{ flexShrink: 0, width: 48, height: 48, padding: 0, justifyContent: "center" }}
               >
-                <Send className="w-5 h-5" />
+                <Send style={{ width: 16, height: 16 }} />
               </button>
             </div>
           </div>

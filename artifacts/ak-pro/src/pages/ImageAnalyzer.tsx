@@ -1,249 +1,213 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, ScanLine, Loader2, X, CheckCircle2, AlertTriangle, Lightbulb, Layers, Drill } from "lucide-react";
+import { Upload, ScanLine, Loader2, X, CheckCircle2, Lightbulb, Layers, Drill } from "lucide-react";
 import { useAnalyzeOpenaiImage } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 
 export default function ImageAnalyzer() {
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageBase64, setImageBase64] = useState<string | null>(null);
-  const [question, setQuestion] = useState("");
-  const [isDragging, setIsDragging] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const analyzeImage = useAnalyzeOpenaiImage();
+  const [imageFile, setImageFile]     = useState<File | null>(null);
+  const [preview, setPreview]         = useState<string | null>(null);
+  const [base64, setBase64]           = useState<string | null>(null);
+  const [question, setQuestion]       = useState("");
+  const [isDragging, setIsDragging]   = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const analyze = useAnalyzeOpenaiImage();
 
   const handleFile = (file: File) => {
     if (!file.type.startsWith("image/")) return;
     setImageFile(file);
     const reader = new FileReader();
     reader.onloadend = () => {
-      const result = reader.result as string;
-      setImagePreview(result);
-      setImageBase64(result.split(",")[1]);
+      const r = reader.result as string;
+      setPreview(r);
+      setBase64(r.split(",")[1]);
     };
     reader.readAsDataURL(file);
   };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-  };
-
-  const handleAnalyze = () => {
-    if (!imageBase64) return;
-    analyzeImage.mutate({ data: { imageBase64, question: question || undefined } });
-  };
-
-  const result = analyzeImage.data;
+  const result = analyze.data;
 
   return (
     <AppLayout>
-      <div className="max-w-6xl mx-auto px-6 py-8">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center shadow-[0_0_15px_rgba(201,162,39,0.2)]">
-              <ScanLine className="w-5 h-5 text-primary" />
+      <div className="ds-container" style={{ paddingTop: 40, paddingBottom: 40 }}>
+
+        {/* Page header */}
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} style={{ marginBottom: 40 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+            <div className="icon-box icon-box-md icon-box-glow">
+              <ScanLine style={{ width: 18, height: 18, color: "hsl(var(--primary))" }} />
             </div>
-            <h1 className="text-2xl font-bold text-foreground">Image Analyzer</h1>
+            <h1 className="ds-h3">Image Analyzer</h1>
           </div>
-          <p className="text-muted-foreground ml-13">Upload an architectural image for AI analysis — materials, facade style, structural systems, and design insights.</p>
+          <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", paddingLeft: 52 }}>
+            Upload an architectural image for AI analysis — materials, facade style, structural systems, and design insights.
+          </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Upload Panel */}
-          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 32 }}>
+
+          {/* Upload + controls */}
+          <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {/* Dropzone */}
             <div
-              data-testid="dropzone-image"
-              onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+              onDragOver={e => { e.preventDefault(); setIsDragging(true); }}
               onDragLeave={() => setIsDragging(false)}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-              className={cn(
-                "relative border-2 border-dashed rounded-2xl transition-all duration-300 cursor-pointer overflow-hidden",
-                isDragging
-                  ? "border-primary bg-primary/10 shadow-[0_0_30px_rgba(201,162,39,0.2)]"
-                  : "border-white/10 hover:border-primary/40 hover:bg-white/2",
-                imagePreview ? "h-72" : "h-52"
-              )}
+              onDrop={e => { e.preventDefault(); setIsDragging(false); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); }}
+              onClick={() => fileRef.current?.click()}
+              style={{
+                border: `2px dashed ${isDragging ? "rgba(201,162,39,0.6)" : "rgba(255,255,255,0.1)"}`,
+                borderRadius: "var(--r-card)",
+                height: preview ? 280 : 200,
+                position: "relative",
+                overflow: "hidden",
+                cursor: "pointer",
+                background: isDragging ? "rgba(201,162,39,0.05)" : "transparent",
+                transition: "all var(--dur-fast)",
+              }}
             >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                data-testid="input-image-file"
-                onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
-              />
+              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => e.target.files?.[0] && handleFile(e.target.files[0])} />
 
-              {imagePreview ? (
+              {preview ? (
                 <>
-                  <img src={imagePreview} alt="Uploaded building" className="w-full h-full object-cover" data-testid="img-preview" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
+                  <img src={preview} alt="Upload preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(6,13,26,0.7), transparent)" }} />
                   <button
-                    data-testid="button-clear-image"
-                    onClick={(e) => { e.stopPropagation(); setImageFile(null); setImagePreview(null); setImageBase64(null); analyzeImage.reset(); }}
-                    className="absolute top-3 right-3 p-1.5 rounded-full bg-background/80 border border-white/10 text-muted-foreground hover:text-foreground transition-colors"
+                    onClick={e => { e.stopPropagation(); setImageFile(null); setPreview(null); setBase64(null); analyze.reset(); }}
+                    style={{ position: "absolute", top: 12, right: 12, width: 28, height: 28, borderRadius: 8, background: "rgba(6,13,26,0.7)", border: "1px solid rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "hsl(var(--muted-foreground))" }}
                   >
-                    <X className="w-4 h-4" />
+                    <X style={{ width: 14, height: 14 }} />
                   </button>
-                  <div className="absolute bottom-4 left-4">
-                    <p className="text-xs text-foreground font-medium">{imageFile?.name}</p>
-                    <p className="text-xs text-muted-foreground">{(imageFile!.size / 1024).toFixed(0)} KB</p>
+                  <div style={{ position: "absolute", bottom: 12, left: 16 }}>
+                    <p className="ds-small" style={{ fontWeight: 600 }}>{imageFile?.name}</p>
+                    <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0 }}>{(imageFile!.size / 1024).toFixed(0)} KB</p>
                   </div>
                 </>
               ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                    <Upload className="w-7 h-7 text-primary" />
+                <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
+                  <div className="icon-box icon-box-lg icon-box-glow">
+                    <Upload style={{ width: 22, height: 22, color: "hsl(var(--primary))" }} />
                   </div>
-                  <div className="text-center">
-                    <p className="text-sm font-medium text-foreground">Drop your building image here</p>
-                    <p className="text-xs text-muted-foreground mt-1">or click to browse • PNG, JPG, WEBP</p>
+                  <div style={{ textAlign: "center" }}>
+                    <p className="ds-body" style={{ fontWeight: 500, marginBottom: 4 }}>Drop your building image here</p>
+                    <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>or click to browse · PNG, JPG, WEBP</p>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Optional Question */}
+            {/* Question */}
             <div>
-              <label className="text-xs text-muted-foreground uppercase tracking-widest font-medium block mb-2">Specific Question (optional)</label>
+              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>Specific Question (optional)</p>
               <input
-                data-testid="input-analysis-question"
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                placeholder="e.g. What facade system is being used? What materials would you recommend?"
-                className="w-full bg-transparent border border-white/10 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
+                value={question} onChange={e => setQuestion(e.target.value)}
+                placeholder="e.g. What facade system is being used?"
+                className="ds-input"
               />
             </div>
 
             {/* Analyze button */}
             <button
-              data-testid="button-analyze-image"
-              onClick={handleAnalyze}
-              disabled={!imageBase64 || analyzeImage.isPending}
-              className="w-full py-4 rounded-xl bg-primary text-background font-bold text-sm disabled:opacity-40 transition-all shadow-[0_0_20px_rgba(201,162,39,0.3)] hover:shadow-[0_0_40px_rgba(201,162,39,0.5)] hover:bg-primary/80"
+              onClick={() => analyze.mutate({ data: { imageBase64: base64!, question: question || undefined } })}
+              disabled={!base64 || analyze.isPending}
+              className="btn btn-primary btn-lg"
+              style={{ width: "100%" }}
             >
-              {analyzeImage.isPending ? (
-                <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Analyzing Architecture...</span>
-              ) : "Analyze Image"}
+              {analyze.isPending ? <><Loader2 style={{ width: 16, height: 16, animation: "spin 1s linear infinite" }} /> Analyzing...</> : "Analyze Image"}
             </button>
 
-            {/* Scanning animation */}
-            {analyzeImage.isPending && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="relative h-2 rounded-full bg-white/5 overflow-hidden"
-              >
+            {/* Progress bar */}
+            {analyze.isPending && (
+              <div style={{ height: 3, borderRadius: 2, background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
                 <motion.div
                   animate={{ x: ["-100%", "200%"] }}
                   transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-primary to-transparent rounded-full"
+                  style={{ height: "100%", width: "50%", background: "linear-gradient(to right, transparent, hsl(var(--primary)), transparent)", borderRadius: 2 }}
                 />
-              </motion.div>
+              </div>
             )}
           </motion.div>
 
-          {/* Results Panel */}
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+          {/* Results */}
+          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }}>
             <AnimatePresence mode="wait">
-              {!result && !analyzeImage.isPending && (
-                <motion.div
-                  key="empty"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="h-full flex flex-col items-center justify-center gap-4 py-16 glass-panel rounded-2xl border border-white/5"
+              {!result && !analyze.isPending && (
+                <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                  className="ds-card"
+                  style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "80px 24px", textAlign: "center" }}
                 >
-                  <ScanLine className="w-16 h-16 text-muted-foreground/20" />
-                  <p className="text-muted-foreground text-sm text-center max-w-48">Upload an architectural image to receive a detailed AI analysis</p>
+                  <ScanLine style={{ width: 56, height: 56, color: "rgba(255,255,255,0.08)", marginBottom: 16 }} />
+                  <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))" }}>Upload an image to receive a detailed AI analysis</p>
                 </motion.div>
               )}
 
-              {analyzeImage.isPending && (
-                <motion.div
-                  key="loading"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="h-full flex flex-col items-center justify-center gap-6 py-16 glass-panel rounded-2xl border border-white/5"
+              {analyze.isPending && (
+                <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                  className="ds-card"
+                  style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "80px 24px", textAlign: "center" }}
                 >
-                  <div className="relative">
-                    <div className="w-20 h-20 rounded-2xl border border-primary/30 flex items-center justify-center bg-primary/10 shadow-[0_0_30px_rgba(201,162,39,0.3)]">
-                      <ScanLine className="w-10 h-10 text-primary" />
+                  <div style={{ position: "relative", marginBottom: 24 }}>
+                    <div className="icon-box icon-box-xl icon-box-glow-lg">
+                      <ScanLine style={{ width: 28, height: 28, color: "hsl(var(--primary))" }} />
                     </div>
                     <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                      className="absolute inset-0 border-2 border-transparent border-t-primary rounded-2xl"
+                      animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                      style={{ position: "absolute", inset: 0, border: "2px solid transparent", borderTopColor: "hsl(var(--primary))", borderRadius: "var(--r-card)" }}
                     />
                   </div>
-                  <div className="text-center">
-                    <p className="text-sm font-medium text-foreground mb-1">Analyzing architecture...</p>
-                    <p className="text-xs text-muted-foreground">Detecting materials, systems, and style</p>
-                  </div>
+                  <p className="ds-body" style={{ fontWeight: 500, marginBottom: 6 }}>Analyzing architecture...</p>
+                  <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>Detecting materials, systems, and style</p>
                 </motion.div>
               )}
 
               {result && (
-                <motion.div
-                  key="results"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-4"
-                >
-                  {/* Facade Style */}
-                  <div className="glass-panel rounded-2xl p-5 border border-white/5">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Layers className="w-4 h-4 text-primary" />
-                      <p className="text-xs font-medium text-primary uppercase tracking-widest">Facade Style</p>
+                <motion.div key="results" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                  {/* Facade + Structural */}
+                  <div className="ds-card">
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                      <Layers style={{ width: 16, height: 16, color: "hsl(var(--primary))" }} />
+                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>Facade Style</p>
                     </div>
-                    <p className="text-lg font-bold text-foreground" data-testid="text-facade-style">{result.facadeStyle}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Structural: {result.structuralSystem}</p>
+                    <p className="ds-h4" style={{ marginBottom: 6 }}>{result.facadeStyle}</p>
+                    <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>Structural: {result.structuralSystem}</p>
                   </div>
 
                   {/* Materials */}
-                  <div className="glass-panel rounded-2xl p-5 border border-white/5">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Drill className="w-4 h-4 text-primary" />
-                      <p className="text-xs font-medium text-primary uppercase tracking-widest">Detected Materials</p>
+                  <div className="ds-card">
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                      <Drill style={{ width: 16, height: 16, color: "hsl(var(--primary))" }} />
+                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>Detected Materials</p>
                     </div>
-                    <div className="flex flex-wrap gap-2" data-testid="list-materials">
-                      {result.materials.map((mat) => (
-                        <span key={mat} className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-medium">
-                          {mat}
-                        </span>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      {result.materials.map(m => (
+                        <span key={m} className="ds-badge" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.2)", color: "hsl(var(--primary))" }}>{m}</span>
                       ))}
                     </div>
                   </div>
 
                   {/* Insights */}
-                  <div className="glass-panel rounded-2xl p-5 border border-white/5">
-                    <div className="flex items-center gap-2 mb-3">
-                      <CheckCircle2 className="w-4 h-4 text-primary" />
-                      <p className="text-xs font-medium text-primary uppercase tracking-widest">Analysis</p>
+                  <div className="ds-card">
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                      <CheckCircle2 style={{ width: 16, height: 16, color: "hsl(var(--primary))" }} />
+                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>Analysis</p>
                     </div>
-                    <p className="text-sm text-foreground leading-relaxed" data-testid="text-insights">{result.insights}</p>
+                    <p className="ds-body" style={{ lineHeight: "var(--lh-body)" }}>{result.insights}</p>
                   </div>
 
                   {/* Recommendations */}
-                  <div className="glass-panel rounded-2xl p-5 border border-white/5">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Lightbulb className="w-4 h-4 text-primary" />
-                      <p className="text-xs font-medium text-primary uppercase tracking-widest">Recommendations</p>
+                  <div className="ds-card">
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                      <Lightbulb style={{ width: 16, height: 16, color: "hsl(var(--primary))" }} />
+                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>Recommendations</p>
                     </div>
-                    <ul className="space-y-2" data-testid="list-recommendations">
-                      {result.recommendations.map((rec, i) => (
-                        <li key={i} className="flex gap-2 text-sm text-muted-foreground">
-                          <span className="text-primary font-mono text-xs mt-0.5 flex-shrink-0">0{i + 1}</span>
-                          {rec}
-                        </li>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                      {result.recommendations.map((r, i) => (
+                        <div key={i} style={{ display: "flex", gap: 10 }}>
+                          <span className="ds-caption" style={{ color: "hsl(var(--primary))", flexShrink: 0, minWidth: 20, textTransform: "none", letterSpacing: 0 }}>0{i + 1}</span>
+                          <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))", lineHeight: "var(--lh-body)" }}>{r}</p>
+                        </div>
                       ))}
-                    </ul>
+                    </div>
                   </div>
                 </motion.div>
               )}
