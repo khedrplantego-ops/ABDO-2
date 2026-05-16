@@ -23,3 +23,5 @@ export * from './project';
 export * from './projectInput';
 export * from './projectStats';
 export * from './projectUpdate';
+export * from './sketchToDrawingInput';
+export * from './sketchToDrawingOutput';

@@ -137,6 +137,22 @@ export const AnalyzeOpenaiImageResponse = zod.object({
 
 
 /**
+ * @summary Convert a hand-drawn sketch into a professional architectural drawing
+ */
+export const SketchToDrawingBody = zod.object({
+  "sketchBase64": zod.string().describe('Base64-encoded sketch drawn by the user'),
+  "description": zod.string().describe('Text description of the architectural intent'),
+  "drawingType": zod.string().describe('Type of drawing: floor-plan, elevation, section, or panel-layout'),
+  "scale": zod.string().describe('Drawing scale, e.g. 1:100')
+})
+
+export const SketchToDrawingResponse = zod.object({
+  "b64_json": zod.string().describe('Base64-encoded professional architectural drawing'),
+  "sketchAnalysis": zod.string().describe('AI interpretation of the original sketch')
+})
+
+
+/**
  * @summary List all saved projects
  */
 export const ListProjectsResponseItem = zod.object({
