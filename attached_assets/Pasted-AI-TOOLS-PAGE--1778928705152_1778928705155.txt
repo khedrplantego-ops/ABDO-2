@@ -1,0 +1,819 @@
+AI TOOLS PAGE (العقل الشامل)
+
+ودي هتبقى:
+👉 أقوى صفحة في المشروع كله
+👉 المكان اللي المستخدم يقدر يعمل فيه أي حاجة من غير ما يتنقل
+
+🧠 أولاً: تطوير الفكرة الأساسية
+
+بدل ما الموقع يبقى:
+
+صفحات منفصلة شوية عن بعض
+
+هيبقى:
+
+نظام واحد متكامل
+
+وفيه وضعين:
+
+🟢 1. LIVE ARCHITECT (تجربة التصميم)
+
+تجربة سينمائية + واجهة + 3D + عرض
+
+🔵 2. AI TOOLS (العقل الشامل)
+
+تجربة إنتاج وتنفيذ كامل
+
+🚀 الصفحة الجديدة (AI TOOLS) — أهم جزء
+اسم الصفحة:
+AI TOOLS LAB
+
+أو
+
+AI ARCHITECT CONSOLE
+🎯 الهدف
+
+المستخدم يدخل الصفحة دي ويقدر يقول:
+
+"اعمللي كل حاجة"
+
+والنظام يفهم وينفذ:
+
+تصميم
+تحليل
+فيديو
+رسومات
+BOQ
+سكيتش
+ريفيت
+شرح
+تحويل
+🧩 شكل الصفحة
+🟡 1. الجزء الأساسي (FULL SCREEN AI)
+
+الشاشة كلها مقسومة 3 أجزاء:
+
+🟢 CENTER (العقل المباشر)
+
+ده أهم جزء:
+
+AI بيتكلم صوت
+المستخدم يكلمه صوت
+Chat طبيعي
+AI بيرد بصوت بشري
+
+💡 التجربة:
+
+زي مكالمة مع مهندس
+
+🟣 LEFT (التاريخ / الأوامر)
+كل اللي المستخدم طلبه
+كل النتائج
+كل المشاريع
+🔵 RIGHT (النتائج المباشرة)
+
+أي حاجة تتعمل تظهر هنا:
+
+صورة
+فيديو
+مخطط
+سكيتش
+تحليل
+BOQ
+🎙️ أهم ميزة (Voice AI System)
+
+دي لازم تتنفذ صح:
+
+الشكل:
+أول ما يدخل الصفحة:
+👉 يظهر Call Interface
+
+"AI Architect is calling..."
+
+زر:
+
+Accept
+Decline
+بعد القبول:
+يفتح المايك
+AI يقول:
+
+"مساء الخير يا هندسة، تحب نبدأ بإيه؟"
+
+أثناء الكلام:
+AI يسمع
+يسكت لحد ما تخلص
+يفهم
+يرد بهدوء
+يقدر المستخدم يقول:
+اعمل واجهة
+حلل الصورة
+اعمل فيديو
+طلع BOQ
+وريني التركيب
+حول ده لسكيتش
+اعمل مخطط شقق
+🧠 النظام الذكي (داخل الصفحة)
+1. Task Detection Engine
+
+AI يفهم انت عايز ايه:
+
+الكلام	يتحول لـ
+"اعمل واجهة"	Design Mode
+"حلل الصورة"	Analyzer Mode
+"وريني التركيب"	Engineering Mode
+"اعمل فيديو"	Video Mode
+"طلع كميات"	BOQ Mode
+2. Multi Output System
+
+النظام مش يطلع حاجة واحدة
+
+لا
+
+يطلع:
+
+صورة
+تحليل
+شرح
+مواد
+فيديو (لو طلبت)
+3. Smart Execution
+
+AI لازم:
+
+يفهم
+يسأل
+يأكد
+ينفذ
+🧰 الأدوات داخل الصفحة (Tools)
+✏️ 1. Design Tool
+واجهات
+مباني
+تعديل مباشر
+🖼️ 2. Image Analyzer
+رفع صورة
+تحليل كامل
+استخراج مواد
+🏗️ 3. Engineering Tool
+Layers
+Sections
+Fixing systems
+🎬 4. Video Generator
+فيديوهات
+كاميرات
+حركة
+📐 5. Drawing Generator
+مخططات
+Elevations
+Sections
+📊 6. BOQ Tool
+كميات
+مواد
+تكلفة
+🧱 7. Material Intelligence
+اقتراح مواد
+مقارنة
+جودة
+💡 أهم تطوير عملناه
+
+بدل:
+
+كل ميزة في صفحة
+
+بقينا:
+
+كل حاجة في صفحة واحدة ذكية
+
+🔥 أهم فرق في المشروع بعد التعديل
+قبل:
+موقع فيه features
+بعد:
+نظام مهندس حقيقي
+🎯 الهدف النهائي
+
+المستخدم يحس إنه:
+
+مش بيستخدم موقع
+ولا AI
+ولا Tool
+
+بل:
+
+👷‍♂️ قاعد مع مهندس بيفهم كل حاجة
+
+وبيعمل كل حاجة
+
+🚀 لو عايز تطلع مستوى أعلى كمان
+
+الخطوة الجاية:
+
+نخلي AI يرسم Live
+نخلي كل حاجة تتحول لملف حقيقي (PDF / CAD)
+نخلي التحليل دقيق مش شكلي
+👇 عايز تكمل ازاي؟
+
+أقدر أديك:
+
+1. Prompt جاهز لـ Lovable يبني AI TOOLS PAGE بالكامل
+2. Flow حقيقي لتنفيذ الصوت (Mic + Voice AI)
+3. شكل UI كامل بالـ UX
+
+قولّي عايز انهي خطوة 🔥
+
+طيب هات prd بالعربي والانجليزي و ui/ux
+
+تمام — هديك حاجة “جاهزة للتنفيذ” مش مجرد وصف:
+PRD كامل (عربي + English) + UI/UX تفصيلي لصفحة AI Tools + المنصة كلها بشكل احترافي تقدر تبعته مباشرة لأي builder أو فريق.
+
+🧠 AK P-PRO™
+PRODUCT REQUIREMENTS DOCUMENT (PRD)
+🇸🇦 أولاً: PRD بالعربي
+🎯 اسم المنتج
+
+AK P-PRO™ — AI Architectural Operating System
+
+🎯 الهدف الأساسي
+
+إنشاء منصة ذكاء اصطناعي متكاملة تساعد:
+
+المهندسين المعماريين
+المصممين
+المقاولين
+المطورين
+الطلاب
+
+على:
+
+التصميم
+التحليل
+التنفيذ
+إخراج المشاريع
+
+من خلال AI حي يتفاعل صوتياً ومرئياً
+
+🧠 الفكرة الأساسية
+
+بدل أدوات منفصلة:
+
+👉 النظام يكون “عقل واحد”
+(Design + Engineering + Video + BOQ + Analysis)
+
+👤 المستخدمين
+Architect
+Interior Designer
+Facade Engineer
+Developer
+Student
+🧭 هيكل المنتج
+1. الصفحة الرئيسية (Home)
+الهدف:
+
+جذب المستخدم + عرض القوة
+
+المكونات:
+Hero cinematic scene
+زر: Start AI Architect
+عرض المميزات
+مشاريع سابقة
+2. Live Architect
+الهدف:
+
+تصميم مباشر + تجربة تفاعلية
+
+المميزات:
+محادثة صوتية
+تعديل الواجهة Live
+AI يسأل ويقترح
+عرض 3D
+🔥 3. AI TOOLS (أهم صفحة)
+🎯 الهدف:
+
+تكون “العقل الكامل”
+
+المستخدم يقدر يعمل:
+
+كل شيء من مكان واحد
+
+🧩 Layout
+1. Center (Core AI)
+Voice + Chat
+AI يرد بصوت
+Live thinking
+2. Right Panel (Output)
+Images
+Videos
+Drawings
+Analysis
+BOQ
+3. Left Panel (History)
+الطلبات
+النتائج
+المشاريع
+🎙️ نظام الصوت
+المتطلبات:
+طلب إذن المايك
+زر قبول مكالمة
+AI يبدأ كلام
+لا يقاطع المستخدم
+دعم عربي (مصري) + إنجليزي
+🧠 AI Behavior
+لازم يعمل:
+يفهم
+يسأل
+يأكد
+ينفذ
+لا يعمل:
+تنفيذ عشوائي
+رد سريع بدون فهم
+🧰 الأدوات داخل الصفحة
+1. Design Tool
+توليد واجهات
+تعديل مباشر
+2. Image Analyzer
+تحليل صورة
+استخراج مواد
+إعادة بناء
+3. Engineering Tool
+طبقات
+Fixing systems
+Sections
+4. Video Tool
+فيديوهات
+كاميرا
+Day/Night
+5. Drawing Tool
+مخططات
+Elevations
+Sections
+6. BOQ Tool
+كميات
+مواد
+تقدير تكلفة
+🔄 النظام الداخلي
+LiveSpec™
+
+Model موحد يحتوي:
+
+التصميم
+المواد
+الإضاءة
+الأنظمة
+البيانات
+🧠 Task Detection
+
+AI يحول الكلام إلى Task:
+
+تصميم
+تحليل
+فيديو
+تنفيذ
+📊 KPIs
+مدة الجلسة
+عدد التوليد
+عدد المشاريع
+استخدام الصوت
+🇺🇸 SECOND: PRD (ENGLISH)
+🎯 Product Name
+
+AK P-PRO™ — AI Architectural Operating System
+
+🎯 Objective
+
+To build a unified AI-powered architectural platform that enables users to:
+
+design buildings
+analyze images
+generate engineering systems
+create renders and videos
+produce execution documents
+🧠 Core Concept
+
+A single intelligent system replaces:
+
+multiple tools
+fragmented workflows
+👤 Target Users
+Architects
+Designers
+Engineers
+Developers
+Students
+🧭 Product Structure
+1. Home
+cinematic landing
+product introduction
+entry to AI
+2. Live Architect
+real-time design
+conversational AI
+facade generation
+🔥 3. AI TOOLS PAGE (CORE)
+🎯 Purpose
+
+A unified AI execution environment where users can:
+
+speak
+request
+generate
+analyze
+export
+🧩 Layout
+CENTER — AI Core
+voice interaction
+text chat
+real-time responses
+RIGHT — Outputs
+renders
+videos
+drawings
+BOQ
+analysis
+LEFT — History
+prompts
+generated results
+sessions
+🎙️ Voice System
+mic permission
+call-like interaction
+real-time listening
+no interruption
+Arabic + English
+🧠 AI Behavior Rules
+understand first
+ask questions
+confirm
+then execute
+🧰 Tools Inside
+Design Engine
+Image Analyzer
+Engineering System
+Video Generator
+Drawing Generator
+BOQ Engine
+🔄 Data Model
+
+LiveSpec™ controls:
+
+geometry
+materials
+lighting
+engineering
+outputs
+📊 Metrics
+engagement
+usage time
+feature usage
+output generation
+🎨 UI / UX DESIGN
+🎯 Design Philosophy
+futuristic
+cinematic
+immersive
+clean
+powerful
+🎨 Style
+dark mode
+glassmorphism
+neon accents
+gold highlights
+🧩 Layout System
+🟣 Global UI
+Floating panels
+Soft shadows
+Blur background
+Depth layers
+🎙️ Voice UX
+glowing mic orb
+wave animation
+speaking indicator
+pause detection
+🧠 AI Feedback UX
+thinking animation
+progressive output
+not instant
+🖥️ AI TOOLS UI
+CENTER
+3D scene
+live morphing
+camera movement
+RIGHT PANEL
+tabs:
+Image
+Video
+Drawing
+BOQ
+LEFT PANEL
+timeline
+conversation
+quick actions
+🎬 Motion Design
+smooth transitions
+no harsh jumps
+cinematic movement
+🧪 UX Rules
+no random execution
+always confirm
+always explain
+visible AI state
+🔥 الخلاصة
+
+أنت دلوقتي معاك:
+
+PRD كامل
+هيكل المنتج
+أهم صفحة (AI Tools)
+UI/UX احترافي
+🚀 الخطوة الجاية (مهم جدًا)
+
+لو عايز تطلع بمستوى أعلى:
+
+قولّي وأنا أديك:
+
+🔥 Master Prompt لـ Lovable يبني كل ده مرة واحدة
+🧠 LiveSpec Schema (database)
+🎙️ Voice System Implementation (حقيقي)
+
+وهنخلي المشروع ده فعلاً حاجة تقيلة مش مجرد فكرة 💥
+
+انا محتاج منك بقا جميع صفحات الويب سايت وجميع مميزات وادوات البرنامج في prd.md 
+
+تمام — ده أقوى ملف PRD.md احترافي كامل تقدر تبعته مباشرة لأي AI Builder زي Lovable أو لفريق تطوير 👇
+(منظم + شامل كل الصفحات + كل الأدوات + نظام التشغيل بالكامل)
+
+📄 PRD.md
+AK P-PRO™ — AI Architectural Operating System
+1. 🧠 PRODUCT OVERVIEW
+1.1 Product Name
+
+AK P-PRO™
+
+1.2 Product Type
+
+AI-Powered Architectural Operating System
+
+1.3 Vision
+
+إنشاء أول منصة في العالم تعمل كـ:
+
+"عقل معماري حي" يساعد المستخدم في التصميم، التحليل، التنفيذ، والإخراج بالكامل من مكان واحد.
+
+2. 🎯 PRODUCT GOALS
+توحيد كل أدوات العمارة في نظام واحد
+تحويل المستخدم من استخدام أدوات → إلى محادثة مع AI
+تقديم تجربة تصميم + تنفيذ + تحليل متكاملة
+تقديم إخراج احترافي (صور - فيديو - رسومات - BOQ - PDF)
+3. 👤 TARGET USERS
+Architects
+Interior Designers
+Facade Engineers
+Real Estate Developers
+Construction Engineers
+Students
+4. 🧭 PLATFORM STRUCTURE
+4.1 HOME PAGE
+الهدف
+عرض قوة النظام
+جذب المستخدم
+المكونات
+Hero Section (3D facade cinematic)
+CTA: Start AI Architect
+Feature Highlights
+Demo Preview
+Projects Showcase
+Testimonials
+4.2 AI TOOLS PAGE (CORE SYSTEM)
+الهدف
+
+المركز الرئيسي لكل العمليات
+
+Layout
+Center (AI Core)
+Voice + Chat
+Live AI Thinking
+Real-time generation
+Right Panel (Outputs)
+Images
+Videos
+Drawings
+BOQ
+Analysis
+Left Panel (History)
+Conversations
+Generated results
+Saved sessions
+Features
+Voice System
+Microphone permission
+Call-like experience
+AI starts speaking
+No interruption
+Egyptian Arabic + English
+AI Behavior Rules
+Understand
+Ask
+Confirm
+Execute
+Tools inside AI Tools Page
+1. Design Engine
+Facade generation
+Real-time editing
+Style selection
+Material control
+Lighting control
+2. Image Analyzer
+Upload building image
+Detect materials
+Detect facade system
+Reverse engineering
+Generate new designs
+3. Engineering System
+Layer breakdown
+Fixing systems
+Sections
+Installation steps
+4. Video Generator
+Cinematic videos
+Flythrough
+Day/Night
+Social media format
+5. Drawing Generator
+Floor plans
+Elevations
+Sections
+Shop drawings
+6. BOQ Generator
+Quantities
+Materials
+Cost estimation
+4.3 LIVE ARCHITECT PAGE
+الهدف
+
+تجربة تفاعلية مباشرة
+
+Features
+Live voice conversation
+AI architect personality
+Real-time facade morphing
+AI suggestions
+Design evolution
+4.4 IMAGE ANALYZER PAGE
+الهدف
+
+تحليل الصور
+
+Features
+Upload image
+Extract materials
+Detect facade style
+Generate engineering explanation
+Generate redesign
+4.5 ENGINEERING X-RAY PAGE
+الهدف
+
+عرض التفاصيل الهندسية
+
+Features
+Exploded view
+Layers:
+Structure
+Insulation
+Frame
+ACP
+Glass
+Fixing systems
+Installation sequence
+4.6 VIDEO STUDIO PAGE
+الهدف
+
+إنشاء فيديوهات
+
+Features
+Video generation
+Camera system
+Lighting control
+Style selection
+Export (MP4)
+4.7 DRAWINGS PAGE
+الهدف
+
+إخراج رسومات
+
+Features
+Auto CAD-like drawings
+Plans
+Elevations
+Sections
+Panel layouts
+4.8 PROJECTS PAGE
+الهدف
+
+إدارة المشاريع
+
+Features
+Save projects
+Edit
+Export
+History tracking
+4.9 PROFILE / ACCOUNT
+Features
+User settings
+Voice preferences
+Language
+Saved styles
+5. 🧠 CORE AI SYSTEMS
+5.1 LIVE AI ARCHITECT
+Conversational AI
+Voice + Text
+Personality-driven
+Suggests improvements
+5.2 ENGINEERING BRAIN
+Understands materials
+Explains systems
+Generates execution logic
+5.3 IMAGE INTELLIGENCE
+Reverse engineering
+Material detection
+Style recognition
+5.4 DESIGN ENGINE
+Facade generation
+Interior generation
+Style transformation
+5.5 VIDEO ENGINE
+Cinematic generation
+Realistic motion
+Lighting simulation
+5.6 DRAWING ENGINE
+Plans
+Sections
+Shop drawings
+5.7 BOQ ENGINE
+Quantities
+Cost estimation
+Material breakdown
+6. 🔄 DATA SYSTEM (LiveSpec™)
+Description
+
+Unified data model controlling:
+
+geometry
+materials
+lighting
+engineering
+outputs
+Example Data
+{
+  "facadeStyle": "Modern",
+  "materials": ["ACP", "Glass"],
+  "glassRatio": 60,
+  "lighting": "Hidden Warm",
+  "structure": "Steel Frame"
+}
+7. 🎙️ VOICE SYSTEM
+Features
+Real-time listening
+Pause detection
+Natural response
+Multi-language
+Behavior
+Waits for user
+No interruption
+Smart response timing
+8. 🎨 UI / UX DESIGN
+Style
+Dark mode
+Glassmorphism
+Cinematic
+Futuristic
+Layout
+Floating panels
+Depth layers
+Animated backgrounds
+Motion
+Smooth transitions
+No sudden changes
+Cinematic feel
+9. 🧪 UX RULES
+No random execution
+Always confirm
+Always explain
+Show AI state
+10. 📊 KPIs
+Session duration
+Voice usage
+Generated outputs
+Saved projects
+11. 🚀 FUTURE FEATURES
+VR mode
+AR preview
+Real material pricing
+Contractor integration
+🔥 FINAL NOTE
+
+هذا النظام يجب أن يشعر المستخدم أنه:
+
+لا يستخدم موقع
+لا يستخدم برنامج
+
+بل:
+
+"يتعامل مع مهندس معماري ذكي حي
