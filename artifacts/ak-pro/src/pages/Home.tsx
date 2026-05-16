@@ -2,30 +2,33 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { Hexagon, Activity, Cpu, Layers, Video, ArrowRight, ScanLine, FileText, ChevronRight } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
-const FEATURES = [
-  { icon: Cpu,      title: "Design Engine",      desc: "Iterate instantly. Generate conceptual masses, refine details, and explore variations in real time.", href: "/ai-tools" },
-  { icon: ScanLine, title: "Image Analysis",      desc: "Upload reference images or site photos. Extract materials, structural systems, and facade styles.", href: "/image-analyzer" },
-  { icon: Video,    title: "Cinematic Studio",    desc: "Transform static concepts into photorealistic flythroughs and immersive architectural renders.", href: "/video-studio" },
-  { icon: Activity, title: "Voice Intelligence",  desc: "Talk to your designs. Low-latency voice AI understands complex architectural language naturally.", href: "/live-architect" },
-  { icon: Layers,   title: "Automated BOQ",       desc: "Extract quantities, materials, and preliminary cost estimates directly from conversation context.", href: "/ai-tools" },
-  { icon: FileText, title: "Technical Drawings",  desc: "Generate professional floor plans, elevations, sections, and panel layouts at scale.", href: "/drawings" },
-];
+const FEATURE_ICONS = [Cpu, ScanLine, Video, Activity, Layers, FileText];
+const FEATURE_HREFS = ["/ai-tools", "/image-analyzer", "/video-studio", "/live-architect", "/ai-tools", "/drawings"];
+const STATS_VALUES = ["GPT-5", "< 1s", "8", "∞"];
 
-const STEPS = [
-  { num: "01", title: "Describe Your Vision",    desc: "Chat with your AI architect in natural language — or voice. Describe the building, climate, materials, or structural requirements." },
-  { num: "02", title: "Iterate & Refine",         desc: "Generate designs, analyze images, produce BOQs, and create cinematic visualizations — all in one unified workspace." },
-  { num: "03", title: "Export & Deliver",         desc: "Download technical drawings, BOQ tables, rendered visuals, and design reports ready for client presentation." },
-];
-
-const STATS = [
-  { value: "GPT-5",   label: "AI Engine" },
-  { value: "< 1s",    label: "Response Time" },
-  { value: "8",       label: "Modules" },
-  { value: "∞",       label: "Iterations" },
-];
+const STEPS = ["01", "02", "03"];
 
 export default function Home() {
+  const { t } = useI18n();
+
+  const FEATURES = [
+    { icon: FEATURE_ICONS[0], titleKey: "feat_design_engine" as const,   descKey: "feat_design_engine_desc" as const,   href: FEATURE_HREFS[0] },
+    { icon: FEATURE_ICONS[1], titleKey: "feat_image_analysis" as const,   descKey: "feat_image_analysis_desc" as const,   href: FEATURE_HREFS[1] },
+    { icon: FEATURE_ICONS[2], titleKey: "feat_cinematic" as const,        descKey: "feat_cinematic_desc" as const,        href: FEATURE_HREFS[2] },
+    { icon: FEATURE_ICONS[3], titleKey: "feat_voice" as const,            descKey: "feat_voice_desc" as const,            href: FEATURE_HREFS[3] },
+    { icon: FEATURE_ICONS[4], titleKey: "feat_boq" as const,              descKey: "feat_boq_desc" as const,              href: FEATURE_HREFS[4] },
+    { icon: FEATURE_ICONS[5], titleKey: "feat_drawings" as const,         descKey: "feat_drawings_desc" as const,         href: FEATURE_HREFS[5] },
+  ];
+
+  const STAT_LABEL_KEYS = ["stat_ai_engine", "stat_response_time", "stat_modules", "stat_iterations"] as const;
+  const STEP_KEYS = [
+    { titleKey: "step1_title" as const, descKey: "step1_desc" as const },
+    { titleKey: "step2_title" as const, descKey: "step2_desc" as const },
+    { titleKey: "step3_title" as const, descKey: "step3_desc" as const },
+  ];
+
   return (
     <AppLayout showNav={false}>
       {/* ── Hero ─────────────────────────────────────── */}
@@ -93,8 +96,8 @@ export default function Home() {
             className="ds-body-lg"
             style={{ color: "hsl(var(--muted-foreground))", marginBottom: "48px", lineHeight: 1.6, fontWeight: 300, maxWidth: "540px" }}
           >
-            The Ultimate AI-Powered Architectural Operating System.<br />
-            Not a tool. A living intelligence.
+            {t("home_tagline")}<br />
+            {t("home_subtitle")}
           </motion.p>
 
           <motion.div
@@ -104,12 +107,12 @@ export default function Home() {
             style={{ display: "flex", gap: "16px", flexWrap: "wrap", justifyContent: "center" }}
           >
             <Link href="/ai-tools" className="btn btn-primary btn-lg" style={{ minWidth: "200px" }}>
-              <span>Enter Mission Control</span>
+              <span>{t("home_enter_mc")}</span>
               <ArrowRight style={{ width: 20, height: 20 }} />
             </Link>
             <Link href="/live-architect" className="btn btn-ghost btn-lg" style={{ minWidth: "180px" }}>
               <Activity style={{ width: 18, height: 18 }} />
-              <span>Live Architect</span>
+              <span>{t("home_live_arch")}</span>
             </Link>
           </motion.div>
         </div>
@@ -122,7 +125,7 @@ export default function Home() {
           className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center"
           style={{ gap: "8px" }}
         >
-          <span className="ds-caption" style={{ color: "hsl(var(--muted-foreground))" }}>System Online</span>
+          <span className="ds-caption" style={{ color: "hsl(var(--muted-foreground))" }}>{t("home_system_online")}</span>
           <div style={{ width: 1, height: 40, background: "linear-gradient(to bottom, hsl(var(--primary) / 0.5), transparent)" }} />
         </motion.div>
       </section>
@@ -138,9 +141,9 @@ export default function Home() {
       >
         <div className="ds-container">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "24px" }}>
-            {STATS.map(({ value, label }, i) => (
+            {STAT_LABEL_KEYS.map((key, i) => (
               <motion.div
-                key={label}
+                key={key}
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -148,9 +151,9 @@ export default function Home() {
                 style={{ textAlign: "center" }}
               >
                 <p style={{ fontSize: "clamp(28px, 4vw, 40px)", fontWeight: 900, color: "hsl(var(--primary))", lineHeight: 1, marginBottom: "6px", fontFamily: "monospace" }}>
-                  {value}
+                  {STATS_VALUES[i]}
                 </p>
-                <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))" }}>{label}</p>
+                <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))" }}>{t(key)}</p>
               </motion.div>
             ))}
           </div>
@@ -174,20 +177,20 @@ export default function Home() {
             style={{ textAlign: "center", marginBottom: "64px" }}
           >
             <p className="ds-caption" style={{ color: "hsl(var(--primary))", marginBottom: "12px" }}>
-              Platform Capabilities
+              {t("home_capabilities")}
             </p>
             <h2 className="ds-h2" style={{ color: "hsl(var(--foreground))", marginBottom: "16px" }}>
-              Everything an architect needs
+              {t("home_everything")}
             </h2>
             <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", maxWidth: "480px", margin: "0 auto" }}>
-              From design ideation to final documentation — AI-powered end to end.
+              {t("home_ai_powered")}
             </p>
           </motion.div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "24px" }}>
-            {FEATURES.map(({ icon: Icon, title, desc, href }, i) => (
+            {FEATURES.map(({ icon: Icon, titleKey, descKey, href }, i) => (
               <motion.div
-                key={title}
+                key={titleKey}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-80px" }}
@@ -210,13 +213,13 @@ export default function Home() {
                       className="ds-h4"
                       style={{ color: "hsl(var(--foreground))", marginBottom: "12px", transition: "color var(--dur-fast)" }}
                     >
-                      {title}
+                      {t(titleKey)}
                     </h3>
                     <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", fontWeight: 300, marginBottom: "16px" }}>
-                      {desc}
+                      {t(descKey)}
                     </p>
                     <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "hsl(var(--primary))" }}>
-                      <span className="ds-caption" style={{ textTransform: "none", letterSpacing: 0, fontWeight: 600 }}>Open</span>
+                      <span className="ds-caption" style={{ textTransform: "none", letterSpacing: 0, fontWeight: 600 }}>{t("home_open")}</span>
                       <ChevronRight style={{ width: 13, height: 13 }} />
                     </div>
                   </div>
@@ -243,14 +246,12 @@ export default function Home() {
             transition={{ duration: 0.5 }}
             style={{ textAlign: "center", marginBottom: "64px" }}
           >
-            <p className="ds-caption" style={{ color: "hsl(var(--primary))", marginBottom: "12px" }}>
-              Workflow
-            </p>
+            <p className="ds-caption" style={{ color: "hsl(var(--primary))", marginBottom: "12px" }}>Workflow</p>
             <h2 className="ds-h2" style={{ color: "hsl(var(--foreground))", marginBottom: "16px" }}>
-              How it works
+              {t("home_how_it_works")}
             </h2>
             <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", maxWidth: "440px", margin: "0 auto" }}>
-              Three steps from blank canvas to client-ready deliverables.
+              {t("home_three_steps")}
             </p>
           </motion.div>
 
@@ -258,9 +259,9 @@ export default function Home() {
             {/* Connector line */}
             <div style={{ position: "absolute", top: "36px", left: "calc(16.67% + 16px)", right: "calc(16.67% + 16px)", height: "1px", background: "linear-gradient(to right, transparent, rgba(201,162,39,0.3), rgba(201,162,39,0.3), transparent)", pointerEvents: "none" }} />
 
-            {STEPS.map(({ num, title, desc }, i) => (
+            {STEP_KEYS.map(({ titleKey, descKey }, i) => (
               <motion.div
-                key={num}
+                key={titleKey}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
@@ -276,10 +277,10 @@ export default function Home() {
                     position: "relative", zIndex: 1,
                   }}
                 >
-                  <span style={{ fontSize: "20px", fontWeight: 900, color: "hsl(var(--primary))", fontFamily: "monospace" }}>{num}</span>
+                  <span style={{ fontSize: "20px", fontWeight: 900, color: "hsl(var(--primary))", fontFamily: "monospace" }}>{STEPS[i]}</span>
                 </div>
-                <h3 className="ds-h4" style={{ marginBottom: "12px" }}>{title}</h3>
-                <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))", lineHeight: "var(--lh-body)", fontWeight: 300 }}>{desc}</p>
+                <h3 className="ds-h4" style={{ marginBottom: "12px" }}>{t(titleKey)}</h3>
+                <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))", lineHeight: "var(--lh-body)", fontWeight: 300 }}>{t(descKey)}</p>
               </motion.div>
             ))}
           </div>
@@ -293,7 +294,7 @@ export default function Home() {
             style={{ textAlign: "center", marginTop: "64px" }}
           >
             <Link href="/ai-tools" className="btn btn-primary btn-lg" style={{ minWidth: "220px" }}>
-              Start Designing
+              {t("home_start_designing")}
               <ArrowRight style={{ width: 20, height: 20 }} />
             </Link>
           </motion.div>

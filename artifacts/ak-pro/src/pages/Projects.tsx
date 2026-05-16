@@ -7,16 +7,10 @@ import {
   getListProjectsQueryKey, getGetProjectStatsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { cn } from "@/lib/utils";
-
-const TYPE_CFG: Record<string, { icon: React.ElementType; accent: string; label: string }> = {
-  design:   { icon: Image,    accent: "hsl(var(--primary))",  label: "Design" },
-  analysis: { icon: BarChart3, accent: "#22d3ee",              label: "Analysis" },
-  video:    { icon: Video,    accent: "#a78bfa",              label: "Video" },
-  drawing:  { icon: FileText, accent: "#60a5fa",              label: "Drawing" },
-};
+import { useI18n } from "@/lib/i18n";
 
 export default function Projects() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const { data: projects, isLoading } = useListProjects();
   const { data: stats }   = useGetProjectStats();
@@ -25,6 +19,13 @@ export default function Projects() {
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState("");
   const [newType, setNewType] = useState("design");
+
+  const TYPE_CFG: Record<string, { icon: React.ElementType; accent: string; labelKey: "proj_design" | "proj_analysis" | "proj_video" | "proj_drawing" }> = {
+    design:   { icon: Image,    accent: "hsl(var(--primary))",  labelKey: "proj_design" },
+    analysis: { icon: BarChart3, accent: "#22d3ee",              labelKey: "proj_analysis" },
+    video:    { icon: Video,    accent: "#a78bfa",              labelKey: "proj_video" },
+    drawing:  { icon: FileText, accent: "#60a5fa",              labelKey: "proj_drawing" },
+  };
 
   const handleCreate = async () => {
     if (!newName.trim()) return;
@@ -52,12 +53,12 @@ export default function Projects() {
               <div className="icon-box icon-box-md icon-box-glow">
                 <LayoutTemplate style={{ width: 18, height: 18, color: "hsl(var(--primary))" }} />
               </div>
-              <h1 className="ds-h3">Projects</h1>
+              <h1 className="ds-h3">{t("proj_title")}</h1>
             </div>
-            <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", paddingLeft: 52 }}>Manage and track all your architectural projects</p>
+            <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", paddingInlineStart: 52 }}>{t("proj_desc")}</p>
           </div>
           <button onClick={() => setShowCreate(true)} className="btn btn-primary btn-md" style={{ flexShrink: 0 }}>
-            <Plus style={{ width: 16, height: 16 }} /> New Project
+            <Plus style={{ width: 16, height: 16 }} /> {t("proj_new")}
           </button>
         </motion.div>
 
@@ -67,16 +68,16 @@ export default function Projects() {
             style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 16, marginBottom: 40 }}
           >
             {[
-              { label: "Total Projects", value: stats.totalProjects,     icon: LayoutTemplate, accent: "hsl(var(--primary))" },
-              { label: "Sessions",       value: stats.totalConversations, icon: TrendingUp,     accent: "#22d3ee" },
-              { label: "Design",         value: stats.designProjects,     icon: Image,          accent: "hsl(var(--primary))" },
-              { label: "Analysis",       value: stats.analysisProjects,   icon: BarChart3,      accent: "#22d3ee" },
-              { label: "Video",          value: stats.videoProjects,      icon: Video,          accent: "#a78bfa" },
+              { labelKey: "proj_total" as const,   value: stats.totalProjects,      icon: LayoutTemplate, accent: "hsl(var(--primary))" },
+              { labelKey: "proj_sessions" as const, value: stats.totalConversations, icon: TrendingUp,     accent: "#22d3ee" },
+              { labelKey: "proj_design" as const,   value: stats.designProjects,     icon: Image,          accent: "hsl(var(--primary))" },
+              { labelKey: "proj_analysis" as const, value: stats.analysisProjects,   icon: BarChart3,      accent: "#22d3ee" },
+              { labelKey: "proj_video" as const,    value: stats.videoProjects,      icon: Video,          accent: "#a78bfa" },
             ].map(s => (
-              <div key={s.label} className="ds-card" style={{ padding: "20px" }}>
+              <div key={s.labelKey} className="ds-card" style={{ padding: "20px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                   <s.icon style={{ width: 15, height: 15, color: s.accent }} />
-                  <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0 }}>{s.label}</p>
+                  <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0 }}>{t(s.labelKey)}</p>
                 </div>
                 <p className="ds-h3" style={{ color: s.accent, lineHeight: 1 }}>{s.value}</p>
               </div>
@@ -115,16 +116,16 @@ export default function Projects() {
                       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(6,13,26,0.8), transparent)" }} />
 
                       {/* Type badge */}
-                      <div style={{ position: "absolute", top: 12, left: 12, display: "flex", alignItems: "center", gap: 5, padding: "4px 10px", borderRadius: 8, background: `${cfg.accent}14`, border: `1px solid ${cfg.accent}30` }}>
+                      <div style={{ position: "absolute", top: 12, insetInlineStart: 12, display: "flex", alignItems: "center", gap: 5, padding: "4px 10px", borderRadius: 8, background: `${cfg.accent}14`, border: `1px solid ${cfg.accent}30` }}>
                         <Icon style={{ width: 11, height: 11, color: cfg.accent }} />
-                        <span className="ds-caption" style={{ color: cfg.accent, textTransform: "none", letterSpacing: 0 }}>{cfg.label}</span>
+                        <span className="ds-caption" style={{ color: cfg.accent, textTransform: "none", letterSpacing: 0 }}>{t(cfg.labelKey)}</span>
                       </div>
 
                       {/* Delete */}
                       <button
                         onClick={e => handleDelete(p.id, e)}
                         className="opacity-0 group-hover:opacity-100"
-                        style={{ position: "absolute", top: 12, right: 12, width: 28, height: 28, borderRadius: 8, background: "rgba(6,13,26,0.7)", border: "1px solid rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "hsl(var(--muted-foreground))", transition: "opacity var(--dur-fast)" }}
+                        style={{ position: "absolute", top: 12, insetInlineEnd: 12, width: 28, height: 28, borderRadius: 8, background: "rgba(6,13,26,0.7)", border: "1px solid rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "hsl(var(--muted-foreground))", transition: "opacity var(--dur-fast)" }}
                       >
                         <Trash2 style={{ width: 13, height: 13 }} />
                       </button>
@@ -137,7 +138,7 @@ export default function Projects() {
                       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                         <Clock style={{ width: 12, height: 12, color: "hsl(var(--muted-foreground))" }} />
                         <span className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{new Date(p.createdAt).toLocaleDateString()}</span>
-                        <span style={{ marginLeft: "auto", padding: "2px 8px", borderRadius: 6, fontSize: 11, fontWeight: 500, background: p.status === "active" ? "rgba(74,222,128,0.1)" : "rgba(255,255,255,0.05)", border: p.status === "active" ? "1px solid rgba(74,222,128,0.25)" : "1px solid rgba(255,255,255,0.08)", color: p.status === "active" ? "#4ade80" : "hsl(var(--muted-foreground))" }}>
+                        <span style={{ marginInlineStart: "auto", padding: "2px 8px", borderRadius: 6, fontSize: 11, fontWeight: 500, background: p.status === "active" ? "rgba(74,222,128,0.1)" : "rgba(255,255,255,0.05)", border: p.status === "active" ? "1px solid rgba(74,222,128,0.25)" : "1px solid rgba(255,255,255,0.08)", color: p.status === "active" ? "#4ade80" : "hsl(var(--muted-foreground))" }}>
                           {p.status}
                         </span>
                       </div>
@@ -150,10 +151,10 @@ export default function Projects() {
         ) : (
           <div style={{ textAlign: "center", padding: "96px 0" }}>
             <LayoutTemplate style={{ width: 56, height: 56, color: "rgba(255,255,255,0.08)", margin: "0 auto 16px" }} />
-            <h3 className="ds-h4" style={{ marginBottom: 8 }}>No projects yet</h3>
-            <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 24 }}>Create your first architectural project to get started</p>
+            <h3 className="ds-h4" style={{ marginBottom: 8 }}>{t("proj_none")}</h3>
+            <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 24 }}>{t("proj_create_first")}</p>
             <button onClick={() => setShowCreate(true)} className="btn btn-ghost btn-md">
-              <Plus style={{ width: 16, height: 16 }} /> Create Project
+              <Plus style={{ width: 16, height: 16 }} /> {t("proj_create")}
             </button>
           </div>
         )}
@@ -173,14 +174,14 @@ export default function Projects() {
               className="glass-panel-strong"
               style={{ borderRadius: "var(--r-card)", padding: 40, width: "100%", maxWidth: 480 }}
             >
-              <h2 className="ds-h3" style={{ marginBottom: 32 }}>New Project</h2>
+              <h2 className="ds-h3" style={{ marginBottom: 32 }}>{t("proj_new_project")}</h2>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
                 <div>
-                  <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>Project Name</p>
+                  <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>{t("proj_name")}</p>
                   <input
                     value={newName} onChange={e => setNewName(e.target.value)}
-                    placeholder="e.g. Al-Madinah Tower Facade"
+                    placeholder={t("proj_name_ph")}
                     className="ds-input"
                     onKeyDown={e => e.key === "Enter" && handleCreate()}
                     autoFocus
@@ -188,7 +189,7 @@ export default function Projects() {
                 </div>
 
                 <div>
-                  <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>Project Type</p>
+                  <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>{t("proj_type")}</p>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                     {Object.entries(TYPE_CFG).map(([type, cfg]) => (
                       <button
@@ -202,7 +203,7 @@ export default function Projects() {
                           fontSize: "var(--text-small)",
                         }}
                       >
-                        <cfg.icon style={{ width: 15, height: 15 }} />{cfg.label}
+                        <cfg.icon style={{ width: 15, height: 15 }} />{t(cfg.labelKey)}
                       </button>
                     ))}
                   </div>
@@ -210,9 +211,9 @@ export default function Projects() {
               </div>
 
               <div style={{ display: "flex", gap: 12, marginTop: 32 }}>
-                <button onClick={() => setShowCreate(false)} className="btn btn-outline btn-md" style={{ flex: 1 }}>Cancel</button>
+                <button onClick={() => setShowCreate(false)} className="btn btn-outline btn-md" style={{ flex: 1 }}>{t("proj_cancel")}</button>
                 <button onClick={handleCreate} disabled={!newName.trim() || createProject.isPending} className="btn btn-primary btn-md" style={{ flex: 1 }}>
-                  {createProject.isPending ? <Loader2 style={{ width: 16, height: 16, animation: "spin 1s linear infinite" }} /> : "Create Project"}
+                  {createProject.isPending ? <Loader2 style={{ width: 16, height: 16, animation: "spin 1s linear infinite" }} /> : t("proj_create_btn")}
                 </button>
               </div>
             </motion.div>
