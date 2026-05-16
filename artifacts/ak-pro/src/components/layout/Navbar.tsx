@@ -1,18 +1,20 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { Activity, LayoutTemplate, Layers, Settings, Video, FileText, Image as ImageIcon, Hexagon } from "lucide-react";
-
-const NAV_ITEMS = [
-  { name: "AI Tools",       href: "/ai-tools",       icon: Hexagon },
-  { name: "Live Architect", href: "/live-architect",  icon: Activity },
-  { name: "Image Analyzer", href: "/image-analyzer",  icon: ImageIcon },
-  { name: "Projects",       href: "/projects",        icon: LayoutTemplate },
-  { name: "Video Studio",   href: "/video-studio",    icon: Video },
-  { name: "Drawings",       href: "/drawings",        icon: FileText },
-];
+import { useI18n } from "@/lib/i18n";
 
 export function Navbar() {
   const [location] = useLocation();
+  const { t, lang, setLang, isRTL } = useI18n();
+
+  const NAV_ITEMS = [
+    { key: "nav_ai_tools",       href: "/ai-tools",       icon: Hexagon },
+    { key: "nav_live_architect", href: "/live-architect",  icon: Activity },
+    { key: "nav_image_analyzer", href: "/image-analyzer",  icon: ImageIcon },
+    { key: "nav_projects",       href: "/projects",        icon: LayoutTemplate },
+    { key: "nav_video_studio",   href: "/video-studio",    icon: Video },
+    { key: "nav_drawings",       href: "/drawings",        icon: FileText },
+  ] as const;
 
   return (
     <nav
@@ -29,7 +31,7 @@ export function Navbar() {
       {/* Logo */}
       <Link
         href="/"
-        style={{ display: "flex", alignItems: "center", gap: "10px", marginRight: "40px", flexShrink: 0 }}
+        style={{ display: "flex", alignItems: "center", gap: "10px", marginInlineEnd: "40px", flexShrink: 0 }}
         className="group"
       >
         <div
@@ -48,7 +50,7 @@ export function Navbar() {
 
       {/* Nav links */}
       <div className="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
-        {NAV_ITEMS.map(({ name, href, icon: Icon }) => {
+        {NAV_ITEMS.map(({ key, href, icon: Icon }) => {
           const active = location.startsWith(href);
           return (
             <Link
@@ -81,14 +83,39 @@ export function Navbar() {
                   flexShrink: 0,
                 }}
               />
-              {name}
+              {t(key)}
             </Link>
           );
         })}
       </div>
 
-      {/* Settings */}
-      <div style={{ marginLeft: "16px", flexShrink: 0 }}>
+      {/* Language toggle + Settings */}
+      <div style={{ display: "flex", alignItems: "center", gap: "8px", marginInlineStart: "16px", flexShrink: 0 }}>
+        {/* Language toggle */}
+        <button
+          onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            height: "36px",
+            padding: "0 12px",
+            borderRadius: "10px",
+            fontSize: "12px",
+            fontWeight: 700,
+            letterSpacing: "0.04em",
+            background: "rgba(201,162,39,0.08)",
+            border: "1px solid rgba(201,162,39,0.25)",
+            color: "hsl(var(--primary))",
+            cursor: "pointer",
+            transition: "all var(--dur-fast)",
+          }}
+          title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
+        >
+          {lang === "ar" ? "EN" : "عربي"}
+        </button>
+
+        {/* Settings */}
         <Link
           href="/settings"
           style={{

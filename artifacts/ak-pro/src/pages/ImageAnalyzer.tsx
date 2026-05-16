@@ -3,9 +3,10 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Upload, ScanLine, Loader2, X, CheckCircle2, Lightbulb, Layers, Drill } from "lucide-react";
 import { useAnalyzeOpenaiImage } from "@workspace/api-client-react";
-import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 
 export default function ImageAnalyzer() {
+  const { t } = useI18n();
   const [imageFile, setImageFile]     = useState<File | null>(null);
   const [preview, setPreview]         = useState<string | null>(null);
   const [base64, setBase64]           = useState<string | null>(null);
@@ -38,10 +39,10 @@ export default function ImageAnalyzer() {
             <div className="icon-box icon-box-md icon-box-glow">
               <ScanLine style={{ width: 18, height: 18, color: "hsl(var(--primary))" }} />
             </div>
-            <h1 className="ds-h3">Image Analyzer</h1>
+            <h1 className="ds-h3">{t("ia_title")}</h1>
           </div>
-          <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", paddingLeft: 52 }}>
-            Upload an architectural image for AI analysis — materials, facade style, structural systems, and design insights.
+          <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", paddingInlineStart: 52 }}>
+            {t("ia_desc")}
           </p>
         </motion.div>
 
@@ -89,8 +90,8 @@ export default function ImageAnalyzer() {
                     <Upload style={{ width: 22, height: 22, color: "hsl(var(--primary))" }} />
                   </div>
                   <div style={{ textAlign: "center" }}>
-                    <p className="ds-body" style={{ fontWeight: 500, marginBottom: 4 }}>Drop your building image here</p>
-                    <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>or click to browse · PNG, JPG, WEBP</p>
+                    <p className="ds-body" style={{ fontWeight: 500, marginBottom: 4 }}>{t("ia_drop")}</p>
+                    <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>{t("ia_browse")}</p>
                   </div>
                 </div>
               )}
@@ -98,10 +99,10 @@ export default function ImageAnalyzer() {
 
             {/* Question */}
             <div>
-              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>Specific Question (optional)</p>
+              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>{t("ia_question")}</p>
               <input
                 value={question} onChange={e => setQuestion(e.target.value)}
-                placeholder="e.g. What facade system is being used?"
+                placeholder={t("ia_question_ph")}
                 className="ds-input"
               />
             </div>
@@ -113,7 +114,9 @@ export default function ImageAnalyzer() {
               className="btn btn-primary btn-lg"
               style={{ width: "100%" }}
             >
-              {analyze.isPending ? <><Loader2 style={{ width: 16, height: 16, animation: "spin 1s linear infinite" }} /> Analyzing...</> : "Analyze Image"}
+              {analyze.isPending
+                ? <><Loader2 style={{ width: 16, height: 16, animation: "spin 1s linear infinite" }} /> {t("ia_analyzing")}</>
+                : t("ia_analyze")}
             </button>
 
             {/* Progress bar */}
@@ -137,7 +140,7 @@ export default function ImageAnalyzer() {
                   style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "80px 24px", textAlign: "center" }}
                 >
                   <ScanLine style={{ width: 56, height: 56, color: "rgba(255,255,255,0.08)", marginBottom: 16 }} />
-                  <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))" }}>Upload an image to receive a detailed AI analysis</p>
+                  <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))" }}>{t("ia_upload_desc")}</p>
                 </motion.div>
               )}
 
@@ -155,8 +158,8 @@ export default function ImageAnalyzer() {
                       style={{ position: "absolute", inset: 0, border: "2px solid transparent", borderTopColor: "hsl(var(--primary))", borderRadius: "var(--r-card)" }}
                     />
                   </div>
-                  <p className="ds-body" style={{ fontWeight: 500, marginBottom: 6 }}>Analyzing architecture...</p>
-                  <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>Detecting materials, systems, and style</p>
+                  <p className="ds-body" style={{ fontWeight: 500, marginBottom: 6 }}>{t("ia_analyzing_arch")}</p>
+                  <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>{t("ia_detecting")}</p>
                 </motion.div>
               )}
 
@@ -166,17 +169,17 @@ export default function ImageAnalyzer() {
                   <div className="ds-card">
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
                       <Layers style={{ width: 16, height: 16, color: "hsl(var(--primary))" }} />
-                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>Facade Style</p>
+                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>{t("ia_facade_style")}</p>
                     </div>
                     <p className="ds-h4" style={{ marginBottom: 6 }}>{result.facadeStyle}</p>
-                    <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>Structural: {result.structuralSystem}</p>
+                    <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>{t("ia_structural")} {result.structuralSystem}</p>
                   </div>
 
                   {/* Materials */}
                   <div className="ds-card">
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
                       <Drill style={{ width: 16, height: 16, color: "hsl(var(--primary))" }} />
-                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>Detected Materials</p>
+                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>{t("ia_materials")}</p>
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                       {result.materials.map(m => (
@@ -189,7 +192,7 @@ export default function ImageAnalyzer() {
                   <div className="ds-card">
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
                       <CheckCircle2 style={{ width: 16, height: 16, color: "hsl(var(--primary))" }} />
-                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>Analysis</p>
+                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>{t("ia_analysis")}</p>
                     </div>
                     <p className="ds-body" style={{ lineHeight: "var(--lh-body)" }}>{result.insights}</p>
                   </div>
@@ -198,7 +201,7 @@ export default function ImageAnalyzer() {
                   <div className="ds-card">
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
                       <Lightbulb style={{ width: 16, height: 16, color: "hsl(var(--primary))" }} />
-                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>Recommendations</p>
+                      <p className="ds-caption" style={{ color: "hsl(var(--primary))" }}>{t("ia_recommendations")}</p>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                       {result.recommendations.map((r, i) => (

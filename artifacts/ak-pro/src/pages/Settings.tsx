@@ -2,39 +2,46 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { motion } from "framer-motion";
 import { Settings as SettingsIcon, Mic, Globe, Bot, Palette, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { cn } from "@/lib/utils";
-
-const SECTIONS = [
-  { id: "voice",      label: "Voice & Audio", icon: Mic },
-  { id: "language",   label: "Language",      icon: Globe },
-  { id: "ai",         label: "AI Personality", icon: Bot },
-  { id: "appearance", label: "Appearance",    icon: Palette },
-];
-
-const VOICES = [
-  { id: "alloy", label: "Alloy", desc: "Neutral, professional" },
-  { id: "echo",  label: "Echo",  desc: "Warm, conversational" },
-  { id: "fable", label: "Fable", desc: "Expressive, dynamic" },
-  { id: "nova",  label: "Nova",  desc: "Energetic, bright" },
-];
-
-const PERSONALITIES = [
-  { id: "architect",  label: "Senior Architect",  desc: "Technical, precise, professional" },
-  { id: "creative",   label: "Creative Director", desc: "Visionary, bold, design-forward" },
-  { id: "consultant", label: "Consultant",        desc: "Balanced, methodical, client-focused" },
-  { id: "mentor",     label: "Mentor",            desc: "Educational, patient, detailed" },
-];
+import { useI18n } from "@/lib/i18n";
+import type { Lang } from "@/lib/i18n";
 
 const THEMES = [
-  { id: "dark",     label: "Dark",     swatches: ["#060D1A", "#C9A227", "#0EA5E9"] },
-  { id: "midnight", label: "Midnight", swatches: ["#0A0A0F", "#C9A227", "#8B5CF6"] },
-  { id: "carbon",   label: "Carbon",   swatches: ["#111111", "#C9A227", "#22C55E"] },
+  { id: "dark",     swatches: ["#060D1A", "#C9A227", "#0EA5E9"] },
+  { id: "midnight", swatches: ["#0A0A0F", "#C9A227", "#8B5CF6"] },
+  { id: "carbon",   swatches: ["#111111", "#C9A227", "#22C55E"] },
 ];
 
 export default function Settings() {
+  const { t, lang, setLang } = useI18n();
+
+  const SECTIONS = [
+    { id: "voice",      labelKey: "set_voice" as const,      icon: Mic },
+    { id: "language",   labelKey: "set_language" as const,   icon: Globe },
+    { id: "ai",         labelKey: "set_ai" as const,         icon: Bot },
+    { id: "appearance", labelKey: "set_appearance" as const, icon: Palette },
+  ];
+
+  const VOICES = [
+    { id: "alloy", label: "Alloy", descKey: "voice_alloy_desc" as const },
+    { id: "echo",  label: "Echo",  descKey: "voice_echo_desc" as const },
+    { id: "fable", label: "Fable", descKey: "voice_fable_desc" as const },
+    { id: "nova",  label: "Nova",  descKey: "voice_nova_desc" as const },
+  ];
+
+  const PERSONALITIES = [
+    { id: "architect",  labelKey: "pers_architect" as const,  descKey: "pers_architect_desc" as const },
+    { id: "creative",   labelKey: "pers_creative" as const,   descKey: "pers_creative_desc" as const },
+    { id: "consultant", labelKey: "pers_consultant" as const, descKey: "pers_consultant_desc" as const },
+    { id: "mentor",     labelKey: "pers_mentor" as const,     descKey: "pers_mentor_desc" as const },
+  ];
+
+  const LANGUAGES = [
+    { id: "ar" as Lang, labelKey: "lang_ar" as const, nativeKey: "lang_ar_native" as const },
+    { id: "en" as Lang, labelKey: "lang_en" as const, nativeKey: "lang_en_native" as const },
+  ];
+
   const [section, setSection]       = useState("voice");
   const [voice, setVoice]           = useState("alloy");
-  const [language, setLanguage]     = useState("en");
   const [personality, setPersonality] = useState("architect");
   const [theme, setTheme]           = useState("dark");
   const [micLevel, setMicLevel]     = useState(70);
@@ -50,10 +57,10 @@ export default function Settings() {
             <div className="icon-box icon-box-md icon-box-glow">
               <SettingsIcon style={{ width: 18, height: 18, color: "hsl(var(--primary))" }} />
             </div>
-            <h1 className="ds-h3">Settings</h1>
+            <h1 className="ds-h3">{t("set_title")}</h1>
           </div>
-          <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", paddingLeft: 52 }}>
-            Customize your AK P-PRO™ experience
+          <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", paddingInlineStart: 52 }}>
+            {t("set_desc")}
           </p>
         </motion.div>
 
@@ -72,13 +79,13 @@ export default function Settings() {
                   background: section === s.id ? "rgba(201,162,39,0.08)" : "transparent",
                   border: section === s.id ? "1px solid rgba(201,162,39,0.25)" : "1px solid transparent",
                   color: section === s.id ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))",
-                  transition: "all var(--dur-fast)", textAlign: "left",
+                  transition: "all var(--dur-fast)", textAlign: "start",
                   fontWeight: section === s.id ? 600 : 400,
                   fontSize: "var(--text-small)",
                 }}
               >
                 <s.icon style={{ width: 16, height: 16, flexShrink: 0 }} />
-                <span style={{ flex: 1 }}>{s.label}</span>
+                <span style={{ flex: 1 }}>{t(s.labelKey)}</span>
                 <ChevronRight style={{ width: 13, height: 13, opacity: section === s.id ? 1 : 0, transition: "opacity var(--dur-fast)" }} />
               </button>
             ))}
@@ -93,35 +100,35 @@ export default function Settings() {
             {/* ── Voice ── */}
             {section === "voice" && (
               <>
-                <SettingsSection title="AI Voice" desc="Choose the voice for your AI Architect">
+                <SettingsSection title={t("set_ai_voice")} desc={t("set_ai_voice_desc")}>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                     {VOICES.map(v => (
                       <OptionCard
                         key={v.id} active={voice === v.id}
-                        title={v.label} desc={v.desc}
+                        title={v.label} desc={t(v.descKey)}
                         onClick={() => setVoice(v.id)}
                       />
                     ))}
                   </div>
                 </SettingsSection>
 
-                <SettingsSection title="Microphone Sensitivity" desc={`Current: ${micLevel}%`}>
+                <SettingsSection title={t("set_mic")} desc={`${micLevel}%`}>
                   <input
                     type="range" min={0} max={100} value={micLevel}
                     onChange={e => setMicLevel(Number(e.target.value))}
                     style={{ width: "100%", accentColor: "hsl(var(--primary))" }}
                   />
                   <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
-                    <span className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0 }}>Low</span>
-                    <span className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0 }}>High</span>
+                    <span className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0 }}>{t("set_low")}</span>
+                    <span className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0 }}>{t("set_high")}</span>
                   </div>
                 </SettingsSection>
 
-                <SettingsSection title="Notifications">
+                <SettingsSection title={t("set_notifications")}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <div>
-                      <p className="ds-body" style={{ fontWeight: 500, marginBottom: 4 }}>Session Notifications</p>
-                      <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>Get notified when AI completes long tasks</p>
+                      <p className="ds-body" style={{ fontWeight: 500, marginBottom: 4 }}>{t("set_session_notifs")}</p>
+                      <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>{t("set_session_notifs_desc")}</p>
                     </div>
                     <button
                       onClick={() => setNotifications(!notifications)}
@@ -146,28 +153,24 @@ export default function Settings() {
 
             {/* ── Language ── */}
             {section === "language" && (
-              <SettingsSection title="Interface Language" desc="Choose your preferred language">
+              <SettingsSection title={t("set_lang_title")} desc={t("set_lang_desc")}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {[
-                    { id: "en", label: "English",  native: "English" },
-                    { id: "ar", label: "Arabic",   native: "العربية" },
-                    { id: "fr", label: "French",   native: "Français" },
-                  ].map(l => (
+                  {LANGUAGES.map(l => (
                     <button
-                      key={l.id} onClick={() => setLanguage(l.id)}
+                      key={l.id} onClick={() => setLang(l.id)}
                       style={{
                         display: "flex", alignItems: "center", justifyContent: "space-between",
                         padding: "14px 18px", borderRadius: "var(--r-btn)", cursor: "pointer",
-                        background: language === l.id ? "rgba(201,162,39,0.08)" : "transparent",
-                        border: language === l.id ? "1px solid rgba(201,162,39,0.3)" : "1px solid rgba(255,255,255,0.07)",
+                        background: lang === l.id ? "rgba(201,162,39,0.08)" : "transparent",
+                        border: lang === l.id ? "1px solid rgba(201,162,39,0.3)" : "1px solid rgba(255,255,255,0.07)",
                         transition: "all var(--dur-fast)",
                       }}
                     >
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <div style={{ width: 8, height: 8, borderRadius: "50%", background: language === l.id ? "hsl(var(--primary))" : "rgba(255,255,255,0.2)" }} />
-                        <span className="ds-body" style={{ fontWeight: 500, color: language === l.id ? "hsl(var(--primary))" : "hsl(var(--foreground))" }}>{l.label}</span>
+                        <div style={{ width: 8, height: 8, borderRadius: "50%", background: lang === l.id ? "hsl(var(--primary))" : "rgba(255,255,255,0.2)" }} />
+                        <span className="ds-body" style={{ fontWeight: 500, color: lang === l.id ? "hsl(var(--primary))" : "hsl(var(--foreground))" }}>{t(l.labelKey)}</span>
                       </div>
-                      <span className="ds-body" style={{ color: "hsl(var(--muted-foreground))" }}>{l.native}</span>
+                      <span className="ds-body" style={{ color: "hsl(var(--muted-foreground))" }}>{t(l.nativeKey)}</span>
                     </button>
                   ))}
                 </div>
@@ -176,10 +179,10 @@ export default function Settings() {
 
             {/* ── AI Personality ── */}
             {section === "ai" && (
-              <SettingsSection title="AI Personality Mode" desc="How the AI Architect communicates with you">
+              <SettingsSection title={t("set_personality")} desc={t("set_personality_desc")}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {PERSONALITIES.map(p => (
-                    <OptionCard key={p.id} active={personality === p.id} title={p.label} desc={p.desc} onClick={() => setPersonality(p.id)} />
+                    <OptionCard key={p.id} active={personality === p.id} title={t(p.labelKey)} desc={t(p.descKey)} onClick={() => setPersonality(p.id)} />
                   ))}
                 </div>
               </SettingsSection>
@@ -188,38 +191,40 @@ export default function Settings() {
             {/* ── Appearance ── */}
             {section === "appearance" && (
               <>
-                <SettingsSection title="Theme">
+                <SettingsSection title={t("set_theme")}>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
-                    {THEMES.map(t => (
+                    {THEMES.map(th => (
                       <button
-                        key={t.id} onClick={() => setTheme(t.id)}
+                        key={th.id} onClick={() => setTheme(th.id)}
                         style={{
                           padding: "16px 12px", borderRadius: "var(--r-card)", textAlign: "center", cursor: "pointer",
-                          background: theme === t.id ? "rgba(201,162,39,0.06)" : "transparent",
-                          border: theme === t.id ? "1px solid rgba(201,162,39,0.35)" : "1px solid rgba(255,255,255,0.07)",
+                          background: theme === th.id ? "rgba(201,162,39,0.06)" : "transparent",
+                          border: theme === th.id ? "1px solid rgba(201,162,39,0.35)" : "1px solid rgba(255,255,255,0.07)",
                           transition: "all var(--dur-fast)",
                         }}
                       >
                         <div style={{ display: "flex", justifyContent: "center", gap: 5, marginBottom: 10 }}>
-                          {t.swatches.map(c => (
+                          {th.swatches.map(c => (
                             <div key={c} style={{ width: 18, height: 18, borderRadius: "50%", background: c, border: "1px solid rgba(255,255,255,0.1)" }} />
                           ))}
                         </div>
-                        <span className="ds-small" style={{ fontWeight: 600, color: theme === t.id ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))" }}>{t.label}</span>
+                        <span className="ds-small" style={{ fontWeight: 600, color: theme === th.id ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))" }}>
+                          {t((`theme_${th.id}`) as Parameters<typeof t>[0])}
+                        </span>
                       </button>
                     ))}
                   </div>
                 </SettingsSection>
 
-                <SettingsSection title="About">
+                <SettingsSection title={t("set_about")}>
                   {[
-                    { label: "Version",      value: "1.0.0" },
-                    { label: "AI Model",     value: "GPT-5.4" },
-                    { label: "Voice Model",  value: "GPT-Audio" },
-                    { label: "Image Model",  value: "GPT-Image-1" },
+                    { labelKey: "set_version" as const,     value: "1.0.0" },
+                    { labelKey: "set_ai_model" as const,    value: "GPT-5.4" },
+                    { labelKey: "set_voice_model" as const, value: "GPT-Audio" },
+                    { labelKey: "set_image_model" as const, value: "GPT-Image-1" },
                   ].map(item => (
-                    <div key={item.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                      <span className="ds-body" style={{ color: "hsl(var(--muted-foreground))" }}>{item.label}</span>
+                    <div key={item.labelKey} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+                      <span className="ds-body" style={{ color: "hsl(var(--muted-foreground))" }}>{t(item.labelKey)}</span>
                       <span className="ds-small" style={{ fontFamily: "monospace", fontWeight: 600 }}>{item.value}</span>
                     </div>
                   ))}
@@ -250,7 +255,7 @@ function OptionCard({ active, title, desc, onClick }: { active: boolean; title: 
     <button
       onClick={onClick}
       style={{
-        textAlign: "left", padding: "14px 16px", borderRadius: "var(--r-btn)", cursor: "pointer",
+        textAlign: "start", padding: "14px 16px", borderRadius: "var(--r-btn)", cursor: "pointer",
         background: active ? "rgba(201,162,39,0.08)" : "transparent",
         border: active ? "1px solid rgba(201,162,39,0.3)" : "1px solid rgba(255,255,255,0.07)",
         transition: "all var(--dur-fast)", display: "block", width: "100%",
@@ -260,7 +265,7 @@ function OptionCard({ active, title, desc, onClick }: { active: boolean; title: 
         <div style={{ width: 7, height: 7, borderRadius: "50%", background: active ? "hsl(var(--primary))" : "rgba(255,255,255,0.2)", transition: "background var(--dur-fast)" }} />
         <span className="ds-small" style={{ fontWeight: 600, color: active ? "hsl(var(--primary))" : "hsl(var(--foreground))" }}>{title}</span>
       </div>
-      <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", paddingLeft: 15, textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{desc}</p>
+      <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", paddingInlineStart: 15, textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{desc}</p>
     </button>
   );
 }

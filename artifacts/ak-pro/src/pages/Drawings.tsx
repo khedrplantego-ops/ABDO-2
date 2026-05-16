@@ -3,18 +3,20 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FileText, Loader2, Download, LayoutDashboard, ArrowUpRight, Layers, Square } from "lucide-react";
 import { useState } from "react";
 import { useGenerateOpenaiImage } from "@workspace/api-client-react";
-import { cn } from "@/lib/utils";
-
-const TYPES = [
-  { id: "floor-plan",   label: "Floor Plan",    desc: "Top-down architectural layout",       icon: LayoutDashboard },
-  { id: "elevation",    label: "Elevation",     desc: "Vertical facade technical drawing",   icon: ArrowUpRight },
-  { id: "section",      label: "Section",       desc: "Cross-sectional building view",       icon: Layers },
-  { id: "panel-layout", label: "Panel Layout",  desc: "Facade cladding panel grid",          icon: Square },
-];
+import { useI18n } from "@/lib/i18n";
 
 const SCALES = ["1:50", "1:100", "1:200", "1:500"];
 
 export default function Drawings() {
+  const { t } = useI18n();
+
+  const TYPES = [
+    { id: "floor-plan",   titleKey: "dr_floor_plan" as const,   descKey: "dr_floor_plan_desc" as const,   icon: LayoutDashboard },
+    { id: "elevation",    titleKey: "dr_elevation" as const,     descKey: "dr_elevation_desc" as const,     icon: ArrowUpRight },
+    { id: "section",      titleKey: "dr_section" as const,       descKey: "dr_section_desc" as const,       icon: Layers },
+    { id: "panel-layout", titleKey: "dr_panel" as const,         descKey: "dr_panel_desc" as const,         icon: Square },
+  ];
+
   const [drawingType, setDrawingType] = useState("floor-plan");
   const [scale, setScale]             = useState("1:100");
   const [description, setDescription] = useState("");
@@ -24,10 +26,12 @@ export default function Drawings() {
   const handleGenerate = async () => {
     if (!description.trim()) return;
     const type = TYPES.find(t => t.id === drawingType);
-    const prompt = `Professional architectural ${type?.label} technical drawing, ${description}, scale ${scale}. Black and white line drawing, clean architectural drafting style, AutoCAD precision, dimension lines and annotations, white background.`;
+    const prompt = `Professional architectural ${type ? t(type.titleKey) : drawingType} technical drawing, ${description}, scale ${scale}. Black and white line drawing, clean architectural drafting style, AutoCAD precision, dimension lines and annotations, white background.`;
     const r = await generateImage.mutateAsync({ data: { prompt } });
     setDrawing(`data:image/png;base64,${r.b64_json}`);
   };
+
+  const currentType = TYPES.find(tp => tp.id === drawingType)!;
 
   return (
     <AppLayout>
@@ -39,10 +43,10 @@ export default function Drawings() {
             <div className="icon-box icon-box-md icon-box-glow">
               <FileText style={{ width: 18, height: 18, color: "hsl(var(--primary))" }} />
             </div>
-            <h1 className="ds-h3">Technical Drawings</h1>
+            <h1 className="ds-h3">{t("dr_title")}</h1>
           </div>
-          <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", paddingLeft: 52 }}>
-            Generate professional architectural drawings, plans, and elevations
+          <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", paddingInlineStart: 52 }}>
+            {t("dr_desc")}
           </p>
         </motion.div>
 
@@ -53,23 +57,23 @@ export default function Drawings() {
 
             {/* Type */}
             <div>
-              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 12 }}>Drawing Type</p>
+              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 12 }}>{t("dr_type")}</p>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {TYPES.map(t => (
+                {TYPES.map(tp => (
                   <button
-                    key={t.id} onClick={() => setDrawingType(t.id)}
+                    key={tp.id} onClick={() => setDrawingType(tp.id)}
                     style={{
-                      display: "flex", alignItems: "center", gap: 12, textAlign: "left",
+                      display: "flex", alignItems: "center", gap: 12, textAlign: "start",
                       padding: "12px 16px", borderRadius: "var(--r-btn)",
-                      background: drawingType === t.id ? "rgba(201,162,39,0.08)" : "transparent",
-                      border: drawingType === t.id ? "1px solid rgba(201,162,39,0.3)" : "1px solid rgba(255,255,255,0.07)",
+                      background: drawingType === tp.id ? "rgba(201,162,39,0.08)" : "transparent",
+                      border: drawingType === tp.id ? "1px solid rgba(201,162,39,0.3)" : "1px solid rgba(255,255,255,0.07)",
                       cursor: "pointer", transition: "all var(--dur-fast)",
                     }}
                   >
-                    <t.icon style={{ width: 16, height: 16, color: drawingType === t.id ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))", flexShrink: 0 }} />
+                    <tp.icon style={{ width: 16, height: 16, color: drawingType === tp.id ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))", flexShrink: 0 }} />
                     <div>
-                      <p className="ds-small" style={{ fontWeight: 600, color: drawingType === t.id ? "hsl(var(--primary))" : "hsl(var(--foreground))", marginBottom: 1 }}>{t.label}</p>
-                      <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{t.desc}</p>
+                      <p className="ds-small" style={{ fontWeight: 600, color: drawingType === tp.id ? "hsl(var(--primary))" : "hsl(var(--foreground))", marginBottom: 1 }}>{t(tp.titleKey)}</p>
+                      <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{t(tp.descKey)}</p>
                     </div>
                   </button>
                 ))}
@@ -78,7 +82,7 @@ export default function Drawings() {
 
             {/* Scale */}
             <div>
-              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 12 }}>Scale</p>
+              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 12 }}>{t("dr_scale")}</p>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 {SCALES.map(s => (
                   <button
@@ -99,10 +103,10 @@ export default function Drawings() {
 
             {/* Description */}
             <div>
-              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>Building Description</p>
+              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>{t("dr_building_desc")}</p>
               <textarea
                 value={description} onChange={e => setDescription(e.target.value)}
-                placeholder="e.g. 3-bedroom apartment, 150sqm, open-plan kitchen/living area, two bathrooms..."
+                placeholder={t("dr_building_placeholder")}
                 className="ds-textarea"
                 rows={5}
               />
@@ -114,8 +118,8 @@ export default function Drawings() {
               className="btn btn-primary btn-lg" style={{ width: "100%" }}
             >
               {generateImage.isPending
-                ? <><Loader2 style={{ width: 16, height: 16, animation: "spin 1s linear infinite" }} /> Generating...</>
-                : "Generate Drawing"
+                ? <><Loader2 style={{ width: 16, height: 16, animation: "spin 1s linear infinite" }} /> {t("dr_generating")}</>
+                : t("dr_generate")
               }
             </button>
           </motion.div>
@@ -130,7 +134,7 @@ export default function Drawings() {
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                       <FileText style={{ width: 16, height: 16, color: "hsl(var(--primary))" }} />
                       <div>
-                        <p className="ds-small" style={{ fontWeight: 600 }}>{TYPES.find(t => t.id === drawingType)?.label}</p>
+                        <p className="ds-small" style={{ fontWeight: 600 }}>{t(currentType.titleKey)}</p>
                         <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>Scale: {scale} — AK P-PRO™</p>
                       </div>
                     </div>
@@ -139,7 +143,7 @@ export default function Drawings() {
                       className="btn btn-outline btn-sm"
                       style={{ display: "flex", alignItems: "center", gap: 6 }}
                     >
-                      <Download style={{ width: 13, height: 13 }} /> Download
+                      <Download style={{ width: 13, height: 13 }} /> {t("dr_download")}
                     </a>
                   </div>
 
@@ -150,10 +154,10 @@ export default function Drawings() {
 
                   {/* Legend */}
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
-                    {["Walls", "Openings", "Annotations"].map(item => (
-                      <div key={item} className="ds-card" style={{ padding: "12px 16px", textAlign: "center" }}>
+                    {(["dr_walls", "dr_openings", "dr_annotations"] as const).map(key => (
+                      <div key={key} className="ds-card" style={{ padding: "12px 16px", textAlign: "center" }}>
                         <div style={{ width: 24, height: 2, background: "hsl(var(--foreground))", borderRadius: 1, margin: "0 auto 8px" }} />
-                        <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{item}</p>
+                        <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{t(key)}</p>
                       </div>
                     ))}
                   </div>
@@ -168,14 +172,14 @@ export default function Drawings() {
                       <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
                         style={{ width: 48, height: 48, borderRadius: "50%", border: "2px solid rgba(201,162,39,0.2)", borderTopColor: "hsl(var(--primary))", marginBottom: 16 }}
                       />
-                      <p className="ds-body" style={{ fontWeight: 500, marginBottom: 6 }}>Drawing in progress...</p>
-                      <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>Generating technical documentation</p>
+                      <p className="ds-body" style={{ fontWeight: 500, marginBottom: 6 }}>{t("dr_drawing_prog")}</p>
+                      <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>{t("dr_drawing_sub")}</p>
                     </>
                   ) : (
                     <>
                       <FileText style={{ width: 56, height: 56, color: "rgba(255,255,255,0.08)", marginBottom: 16 }} />
-                      <p className="ds-body" style={{ fontWeight: 500, marginBottom: 8 }}>Technical Drawing Output</p>
-                      <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))", maxWidth: 240 }}>Configure drawing parameters and click generate to produce technical documentation</p>
+                      <p className="ds-body" style={{ fontWeight: 500, marginBottom: 8 }}>{t("dr_output")}</p>
+                      <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))", maxWidth: 240 }}>{t("dr_output_desc")}</p>
                     </>
                   )}
                 </motion.div>
