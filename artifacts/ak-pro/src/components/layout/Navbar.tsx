@@ -1,54 +1,113 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { Hexagon, Activity, LayoutTemplate, Layers, Settings, Video, FileText, Image as ImageIcon } from "lucide-react";
+import { Activity, LayoutTemplate, Layers, Settings, Video, FileText, Image as ImageIcon, Hexagon } from "lucide-react";
+
+const NAV_ITEMS = [
+  { name: "AI Tools",       href: "/ai-tools",       icon: Hexagon },
+  { name: "Live Architect", href: "/live-architect",  icon: Activity },
+  { name: "Image Analyzer", href: "/image-analyzer",  icon: ImageIcon },
+  { name: "Projects",       href: "/projects",        icon: LayoutTemplate },
+  { name: "Video Studio",   href: "/video-studio",    icon: Video },
+  { name: "Drawings",       href: "/drawings",        icon: FileText },
+];
 
 export function Navbar() {
   const [location] = useLocation();
 
-  const navItems = [
-    { name: "AI Tools", href: "/ai-tools", icon: Hexagon },
-    { name: "Live Architect", href: "/live-architect", icon: Activity },
-    { name: "Image Analyzer", href: "/image-analyzer", icon: ImageIcon },
-    { name: "Projects", href: "/projects", icon: LayoutTemplate },
-    { name: "Video Studio", href: "/video-studio", icon: Video },
-    { name: "Drawings", href: "/drawings", icon: FileText },
-  ];
-
   return (
-    <nav className="fixed top-0 left-0 w-full z-50 glass-panel border-b-0 border-white/5 h-16 flex items-center px-6">
-      <Link href="/" className="flex items-center gap-2 group mr-10">
-        <div className="w-8 h-8 rounded border border-primary/50 flex items-center justify-center bg-primary/10 group-hover:bg-primary/20 transition-colors shadow-[0_0_15px_rgba(201,162,39,0.3)]">
-          <Layers className="w-5 h-5 text-primary" />
+    <nav
+      className="fixed top-0 left-0 w-full z-50 glass-panel"
+      style={{
+        height: "var(--navbar-h)",
+        borderBottom: "1px solid rgba(255,255,255,0.06)",
+        display: "flex",
+        alignItems: "center",
+        paddingLeft: "var(--container-px)",
+        paddingRight: "var(--container-px)",
+      }}
+    >
+      {/* Logo */}
+      <Link
+        href="/"
+        style={{ display: "flex", alignItems: "center", gap: "10px", marginRight: "40px", flexShrink: 0 }}
+        className="group"
+      >
+        <div
+          className="icon-box icon-box-sm icon-box-glow"
+          style={{ boxShadow: "0 0 18px rgba(201,162,39,0.35)" }}
+        >
+          <Layers style={{ width: 16, height: 16, color: "hsl(var(--primary))" }} />
         </div>
-        <span className="font-bold tracking-widest text-lg glow-text-primary">
-          AK P-PRO<span className="text-primary text-xs align-top">™</span>
+        <span
+          className="glow-text-primary"
+          style={{ fontWeight: 700, letterSpacing: "0.12em", fontSize: "15px", color: "hsl(var(--foreground))" }}
+        >
+          AK P-PRO<span style={{ color: "hsl(var(--primary))", fontSize: "10px", verticalAlign: "super" }}>™</span>
         </span>
       </Link>
 
+      {/* Nav links */}
       <div className="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
-        {navItems.map((item) => {
-          const active = location.startsWith(item.href);
+        {NAV_ITEMS.map(({ name, href, icon: Icon }) => {
+          const active = location.startsWith(href);
           return (
             <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all duration-300",
-                active 
-                  ? "bg-primary/10 text-primary border border-primary/30 shadow-[0_0_10px_rgba(201,162,39,0.2)]" 
-                  : "text-muted-foreground hover:text-foreground hover:bg-white/5"
-              )}
+              key={href}
+              href={href}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                height: "36px",
+                padding: "0 14px",
+                borderRadius: "10px",
+                fontSize: "var(--text-small)",
+                fontWeight: 500,
+                transition: "all var(--dur-fast) var(--ease)",
+                border: active ? "1px solid rgba(201,162,39,0.3)" : "1px solid transparent",
+                background: active ? "rgba(201,162,39,0.08)" : "transparent",
+                color: active ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))",
+                boxShadow: active ? "0 0 12px rgba(201,162,39,0.15)" : "none",
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+              }}
+              className={cn(!active && "hover:!text-foreground hover:!bg-white/5")}
             >
-              <item.icon className={cn("w-4 h-4", active ? "text-primary glow-text-primary" : "")} />
-              {item.name}
+              <Icon
+                style={{
+                  width: 16,
+                  height: 16,
+                  color: active ? "hsl(var(--primary))" : "currentColor",
+                  flexShrink: 0,
+                }}
+              />
+              {name}
             </Link>
           );
         })}
       </div>
 
-      <div className="ml-4 flex items-center gap-2">
-        <Link href="/settings" className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors">
-          <Settings className="w-5 h-5" />
+      {/* Settings */}
+      <div style={{ marginLeft: "16px", flexShrink: 0 }}>
+        <Link
+          href="/settings"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "36px",
+            height: "36px",
+            borderRadius: "10px",
+            color: "hsl(var(--muted-foreground))",
+            transition: "all var(--dur-fast) var(--ease)",
+            border: "1px solid transparent",
+          }}
+          className={cn(
+            location.startsWith("/settings") && "!border-primary/30 !bg-primary/10 !text-primary",
+            "hover:!text-foreground hover:!bg-white/5"
+          )}
+        >
+          <Settings style={{ width: 16, height: 16 }} />
         </Link>
       </div>
     </nav>

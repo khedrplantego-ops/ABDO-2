@@ -3,167 +3,185 @@ import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { Hexagon, Activity, Cpu, Layers, Video, ArrowRight, ScanLine } from "lucide-react";
 
+const FEATURES = [
+  { icon: Cpu,      title: "Design Engine",      desc: "Iterate instantly. Generate conceptual masses, refine details, and explore variations in real time.", href: "/ai-tools" },
+  { icon: ScanLine, title: "Image Analysis",      desc: "Upload reference images or site photos. Extract materials, structural systems, and facade styles.", href: "/image-analyzer" },
+  { icon: Video,    title: "Cinematic Studio",    desc: "Transform static concepts into photorealistic flythroughs and immersive architectural renders.", href: "/video-studio" },
+  { icon: Activity, title: "Voice Intelligence",  desc: "Talk to your designs. Low-latency voice AI understands complex architectural language naturally.", href: "/live-architect" },
+  { icon: Layers,   title: "Automated BOQ",       desc: "Extract quantities, materials, and preliminary cost estimates directly from conversation context.", href: "/ai-tools" },
+  { icon: Hexagon,  title: "Parametric Control",  desc: "Precision engineering meets generative AI. Control dimensions while the model creates the aesthetic.", href: "/ai-tools" },
+];
+
 export default function Home() {
   return (
     <AppLayout showNav={false}>
-      {/* Hero Section */}
+      {/* ── Hero ─────────────────────────────────────── */}
       <section className="relative min-h-[100dvh] flex items-center justify-center overflow-hidden">
-        {/* Animated grid/particles background */}
+
+        {/* Animated background */}
         <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#C9A22711_1px,transparent_1px),linear-gradient(to_bottom,#C9A22711_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-30 animate-pulse" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] max-w-[800px] max-h-[800px] bg-primary/20 rounded-full blur-[100px] pointer-events-none mix-blend-screen opacity-50 animate-pulse" style={{ animationDuration: '8s' }} />
-          <div className="absolute top-1/3 right-1/4 w-[60vw] h-[60vw] max-w-[600px] max-h-[600px] bg-secondary/20 rounded-full blur-[120px] pointer-events-none mix-blend-screen opacity-40 animate-pulse" style={{ animationDuration: '10s' }} />
+          <div
+            className="absolute inset-0 opacity-20 animate-pulse"
+            style={{
+              backgroundImage: "linear-gradient(to right,#C9A22714 1px,transparent 1px),linear-gradient(to bottom,#C9A22714 1px,transparent 1px)",
+              backgroundSize: "64px 64px",
+              maskImage: "radial-gradient(ellipse 70% 60% at 50% 50%,#000 60%,transparent 100%)",
+            }}
+          />
+          <div
+            className="absolute rounded-full mix-blend-screen opacity-40 animate-pulse"
+            style={{ width: "600px", height: "600px", top: "50%", left: "50%", transform: "translate(-50%,-50%)", background: "radial-gradient(circle,rgba(201,162,39,0.25) 0%,transparent 70%)", filter: "blur(40px)", animationDuration: "8s" }}
+          />
+          <div
+            className="absolute rounded-full mix-blend-screen opacity-30 animate-pulse"
+            style={{ width: "500px", height: "500px", top: "30%", right: "15%", background: "radial-gradient(circle,rgba(0,255,255,0.15) 0%,transparent 70%)", filter: "blur(50px)", animationDuration: "11s" }}
+          />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 pt-20 flex flex-col items-center text-center">
+        {/* Content */}
+        <div className="relative z-10 flex flex-col items-center text-center" style={{ maxWidth: "800px", padding: "80px 24px 40px" }}>
           <motion.div
-            initial={{ opacity: 0, scale: 0.8, filter: "blur(10px)" }}
+            initial={{ opacity: 0, scale: 0.75, filter: "blur(12px)" }}
             animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="w-20 h-20 mb-8 rounded-xl border border-primary/50 bg-primary/10 flex items-center justify-center shadow-[0_0_30px_rgba(201,162,39,0.4)] backdrop-blur-md"
+            transition={{ duration: 0.9, ease: "easeOut" }}
+            className="icon-box icon-box-xl icon-box-glow-lg"
+            style={{ marginBottom: "32px", boxShadow: "0 0 50px rgba(201,162,39,0.45)" }}
           >
-            <Hexagon className="w-10 h-10 text-primary animate-[spin_10s_linear_infinite]" />
+            <Hexagon
+              style={{ width: 32, height: 32, color: "hsl(var(--primary))", animation: "spin 12s linear infinite" }}
+            />
           </motion.div>
 
-          <motion.h1 
-            initial={{ opacity: 0, y: 30 }}
+          <motion.h1
+            initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-6xl md:text-8xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-white via-white to-white/40 mb-6 drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] uppercase"
+            transition={{ duration: 0.7, delay: 0.2 }}
+            className="ds-h1 glow-text-primary"
+            style={{
+              fontSize: "clamp(48px, 8vw, 96px)",
+              fontWeight: 900,
+              letterSpacing: "-0.03em",
+              textTransform: "uppercase",
+              background: "linear-gradient(135deg, #fff 60%, rgba(255,255,255,0.4))",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+              marginBottom: "24px",
+            }}
           >
-            AK P-PRO<span className="text-primary glow-text-primary text-4xl md:text-6xl align-top">™</span>
+            AK P-PRO
+            <span style={{ fontSize: "0.45em", verticalAlign: "super", WebkitTextFillColor: "hsl(var(--primary))", color: "hsl(var(--primary))" }}>™</span>
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="text-xl md:text-2xl text-muted-foreground max-w-3xl mb-12 font-light leading-relaxed"
+            transition={{ duration: 0.7, delay: 0.35 }}
+            className="ds-body-lg"
+            style={{ color: "hsl(var(--muted-foreground))", marginBottom: "48px", lineHeight: 1.6, fontWeight: 300, maxWidth: "540px" }}
           >
-            The Ultimate AI-Powered Architectural Operating System.
-            <br/>Not a tool. A living intelligence.
+            The Ultimate AI-Powered Architectural Operating System.<br />
+            Not a tool. A living intelligence.
           </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="flex flex-col sm:flex-row gap-6"
+            transition={{ duration: 0.7, delay: 0.5 }}
+            style={{ display: "flex", gap: "16px", flexWrap: "wrap", justifyContent: "center" }}
           >
-            <Link 
-              href="/ai-tools"
-              className="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-background bg-primary overflow-hidden rounded-lg transition-transform hover:scale-105 shadow-[0_0_40px_rgba(201,162,39,0.4)]"
-            >
-              <div className="absolute inset-0 w-full h-full -x-100 bg-white/20 group-hover:translate-x-full transition-transform duration-500 ease-out skew-x-12" />
-              <span className="relative flex items-center gap-2 text-lg">
-                Enter Mission Control <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </span>
+            <Link href="/ai-tools" className="btn btn-primary btn-lg" style={{ minWidth: "200px" }}>
+              <span>Enter Mission Control</span>
+              <ArrowRight style={{ width: 20, height: 20 }} />
             </Link>
-            
-            <Link 
-              href="/live-architect"
-              className="group inline-flex items-center justify-center px-8 py-4 font-bold text-primary border border-primary/50 bg-primary/5 rounded-lg transition-all hover:bg-primary/10 hover:shadow-[0_0_20px_rgba(201,162,39,0.2)] backdrop-blur-md"
-            >
-              <span className="flex items-center gap-2 text-lg">
-                <Activity className="w-5 h-5" /> Live Architect
-              </span>
+            <Link href="/live-architect" className="btn btn-ghost btn-lg" style={{ minWidth: "180px" }}>
+              <Activity style={{ width: 18, height: 18 }} />
+              <span>Live Architect</span>
             </Link>
           </motion.div>
         </div>
 
         {/* Scroll indicator */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.5, duration: 1 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+          transition={{ delay: 1.5, duration: 0.8 }}
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center"
+          style={{ gap: "8px" }}
         >
-          <span className="text-xs text-muted-foreground uppercase tracking-widest font-mono">System Online</span>
-          <div className="w-[1px] h-12 bg-gradient-to-b from-primary/50 to-transparent" />
+          <span className="ds-caption" style={{ color: "hsl(var(--muted-foreground))" }}>System Online</span>
+          <div style={{ width: 1, height: 40, background: "linear-gradient(to bottom, hsl(var(--primary) / 0.5), transparent)" }} />
         </motion.div>
       </section>
 
-      {/* Features Grid */}
-      <section className="py-24 px-6 relative z-10 border-t border-white/5 bg-background">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            
-            <FeatureCard 
-              icon={Cpu}
-              title="Design Engine"
-              desc="Iterate instantly. Generate conceptual masses, refine details, and explore variations in seconds."
-              href="/ai-tools"
-              delay={0.1}
-            />
-            
-            <FeatureCard 
-              icon={ScanLine}
-              title="Image Analysis"
-              desc="Upload reference images or site photos. Instantly extract materials, structural systems, and styles."
-              href="/image-analyzer"
-              delay={0.2}
-            />
-            
-            <FeatureCard 
-              icon={Video}
-              title="Cinematic Studio"
-              desc="Transform static concepts into photorealistic flythroughs and immersive architectural videos."
-              href="/video-studio"
-              delay={0.3}
-            />
-            
-            <FeatureCard 
-              icon={Activity}
-              title="Voice Intelligence"
-              desc="Talk to your designs. Our low-latency voice model understands complex architectural prompts naturally."
-              href="/live-architect"
-              delay={0.4}
-            />
-            
-            <FeatureCard 
-              icon={Layers}
-              title="Automated BOQ"
-              desc="Extract quantities, materials, and preliminary cost estimates directly from conversation context."
-              href="/ai-tools"
-              delay={0.5}
-            />
-            
-            <FeatureCard 
-              icon={Hexagon}
-              title="Parametric Control"
-              desc="Precision engineering meets generative AI. Control dimensions while the model creates the aesthetic."
-              href="/ai-tools"
-              delay={0.6}
-            />
+      {/* ── Features Grid ────────────────────────────── */}
+      <section
+        className="relative z-10"
+        style={{
+          padding: "80px 24px",
+          borderTop: "1px solid rgba(255,255,255,0.05)",
+          background: "hsl(var(--background))",
+        }}
+      >
+        <div className="ds-container">
+          {/* Section heading */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            style={{ textAlign: "center", marginBottom: "64px" }}
+          >
+            <p className="ds-caption" style={{ color: "hsl(var(--primary))", marginBottom: "12px" }}>
+              Platform Capabilities
+            </p>
+            <h2 className="ds-h2" style={{ color: "hsl(var(--foreground))", marginBottom: "16px" }}>
+              Everything an architect needs
+            </h2>
+            <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", maxWidth: "480px", margin: "0 auto" }}>
+              From design ideation to final documentation — AI-powered end to end.
+            </p>
+          </motion.div>
 
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "24px" }}>
+            {FEATURES.map(({ icon: Icon, title, desc, href }, i) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.5, delay: i * 0.07 }}
+              >
+                <Link href={href}>
+                  <div
+                    className="ds-card ds-card-hover"
+                    style={{ height: "100%", cursor: "pointer", position: "relative", overflow: "hidden" }}
+                  >
+                    {/* Watermark icon */}
+                    <div style={{ position: "absolute", top: 0, right: 0, padding: "24px", opacity: 0.04, pointerEvents: "none" }}>
+                      <Icon style={{ width: 96, height: 96, color: "hsl(var(--primary))" }} />
+                    </div>
+
+                    <div className="icon-box icon-box-md icon-box-glow" style={{ marginBottom: "24px" }}>
+                      <Icon style={{ width: 20, height: 20, color: "hsl(var(--primary))" }} />
+                    </div>
+
+                    <h3
+                      className="ds-h4"
+                      style={{ color: "hsl(var(--foreground))", marginBottom: "12px", transition: "color var(--dur-fast)" }}
+                    >
+                      {title}
+                    </h3>
+                    <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", fontWeight: 300 }}>
+                      {desc}
+                    </p>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
     </AppLayout>
-  );
-}
-
-function FeatureCard({ icon: Icon, title, desc, href, delay }: { icon: any, title: string, desc: string, href: string, delay: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.5, delay }}
-    >
-      <Link href={href}>
-        <div className="glass-panel p-8 rounded-2xl h-full transition-all duration-300 hover:border-primary/30 hover:bg-white/5 group cursor-pointer relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110 group-hover:rotate-12 duration-500 pointer-events-none">
-            <Icon className="w-32 h-32 text-primary" />
-          </div>
-          
-          <div className="w-12 h-12 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-[0_0_15px_rgba(201,162,39,0.1)] group-hover:shadow-[0_0_20px_rgba(201,162,39,0.3)]">
-            <Icon className="w-6 h-6 text-primary glow-text-primary" />
-          </div>
-          <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">{title}</h3>
-          <p className="text-muted-foreground font-light leading-relaxed">{desc}</p>
-        </div>
-      </Link>
-    </motion.div>
   );
 }

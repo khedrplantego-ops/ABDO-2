@@ -3,29 +3,25 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Trash2, LayoutTemplate, BarChart3, Image, Video, FileText, Clock, TrendingUp, Loader2 } from "lucide-react";
 import { useState } from "react";
 import {
-  useListProjects,
-  useGetProjectStats,
-  useCreateProject,
-  useDeleteProject,
-  getListProjectsQueryKey,
-  getGetProjectStatsQueryKey,
+  useListProjects, useGetProjectStats, useCreateProject, useDeleteProject,
+  getListProjectsQueryKey, getGetProjectStatsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 
-const TYPE_CONFIG: Record<string, { icon: React.ElementType; color: string; label: string }> = {
-  design: { icon: Image, color: "text-primary border-primary/30 bg-primary/10", label: "Design" },
-  analysis: { icon: BarChart3, color: "text-cyan-400 border-cyan-400/30 bg-cyan-400/10", label: "Analysis" },
-  video: { icon: Video, color: "text-purple-400 border-purple-400/30 bg-purple-400/10", label: "Video" },
-  drawing: { icon: FileText, color: "text-blue-400 border-blue-400/30 bg-blue-400/10", label: "Drawing" },
+const TYPE_CFG: Record<string, { icon: React.ElementType; accent: string; label: string }> = {
+  design:   { icon: Image,    accent: "hsl(var(--primary))",  label: "Design" },
+  analysis: { icon: BarChart3, accent: "#22d3ee",              label: "Analysis" },
+  video:    { icon: Video,    accent: "#a78bfa",              label: "Video" },
+  drawing:  { icon: FileText, accent: "#60a5fa",              label: "Drawing" },
 };
 
 export default function Projects() {
-  const queryClient = useQueryClient();
+  const qc = useQueryClient();
   const { data: projects, isLoading } = useListProjects();
-  const { data: stats } = useGetProjectStats();
-  const createProject = useCreateProject();
-  const deleteProject = useDeleteProject();
+  const { data: stats }   = useGetProjectStats();
+  const createProject     = useCreateProject();
+  const deleteProject     = useDeleteProject();
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState("");
   const [newType, setNewType] = useState("design");
@@ -33,126 +29,116 @@ export default function Projects() {
   const handleCreate = async () => {
     if (!newName.trim()) return;
     await createProject.mutateAsync({ data: { name: newName, type: newType } });
-    setNewName("");
-    setShowCreate(false);
-    queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
-    queryClient.invalidateQueries({ queryKey: getGetProjectStatsQueryKey() });
+    setNewName(""); setShowCreate(false);
+    qc.invalidateQueries({ queryKey: getListProjectsQueryKey() });
+    qc.invalidateQueries({ queryKey: getGetProjectStatsQueryKey() });
   };
 
   const handleDelete = async (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
     await deleteProject.mutateAsync({ id });
-    queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
-    queryClient.invalidateQueries({ queryKey: getGetProjectStatsQueryKey() });
+    qc.invalidateQueries({ queryKey: getListProjectsQueryKey() });
+    qc.invalidateQueries({ queryKey: getGetProjectStatsQueryKey() });
   };
 
   return (
     <AppLayout>
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="ds-container" style={{ paddingTop: 40, paddingBottom: 40 }}>
+
         {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between mb-8">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 40 }}>
           <div>
-            <div className="flex items-center gap-3 mb-1">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center shadow-[0_0_15px_rgba(201,162,39,0.2)]">
-                <LayoutTemplate className="w-5 h-5 text-primary" />
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+              <div className="icon-box icon-box-md icon-box-glow">
+                <LayoutTemplate style={{ width: 18, height: 18, color: "hsl(var(--primary))" }} />
               </div>
-              <h1 className="text-2xl font-bold text-foreground">Projects</h1>
+              <h1 className="ds-h3">Projects</h1>
             </div>
-            <p className="text-muted-foreground text-sm ml-13">Manage and track all your architectural projects</p>
+            <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", paddingLeft: 52 }}>Manage and track all your architectural projects</p>
           </div>
-          <button
-            data-testid="button-new-project"
-            onClick={() => setShowCreate(true)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-background text-sm font-bold hover:bg-primary/80 transition-all shadow-[0_0_20px_rgba(201,162,39,0.3)] hover:shadow-[0_0_30px_rgba(201,162,39,0.5)]"
-          >
-            <Plus className="w-4 h-4" /> New Project
+          <button onClick={() => setShowCreate(true)} className="btn btn-primary btn-md" style={{ flexShrink: 0 }}>
+            <Plus style={{ width: 16, height: 16 }} /> New Project
           </button>
         </motion.div>
 
-        {/* Stats Bar */}
+        {/* Stats bar */}
         {stats && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+            style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 16, marginBottom: 40 }}
+          >
             {[
-              { label: "Total Projects", value: stats.totalProjects, icon: LayoutTemplate, color: "text-primary" },
-              { label: "Sessions", value: stats.totalConversations, icon: TrendingUp, color: "text-cyan-400" },
-              { label: "Design", value: stats.designProjects, icon: Image, color: "text-primary" },
-              { label: "Analysis", value: stats.analysisProjects, icon: BarChart3, color: "text-cyan-400" },
-              { label: "Video", value: stats.videoProjects, icon: Video, color: "text-purple-400" },
-            ].map((stat) => (
-              <div key={stat.label} className="glass-panel rounded-xl p-4 border border-white/5" data-testid={`stat-${stat.label.toLowerCase().replace(" ", "-")}`}>
-                <div className="flex items-center gap-2 mb-2">
-                  <stat.icon className={cn("w-4 h-4", stat.color)} />
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
+              { label: "Total Projects", value: stats.totalProjects,     icon: LayoutTemplate, accent: "hsl(var(--primary))" },
+              { label: "Sessions",       value: stats.totalConversations, icon: TrendingUp,     accent: "#22d3ee" },
+              { label: "Design",         value: stats.designProjects,     icon: Image,          accent: "hsl(var(--primary))" },
+              { label: "Analysis",       value: stats.analysisProjects,   icon: BarChart3,      accent: "#22d3ee" },
+              { label: "Video",          value: stats.videoProjects,      icon: Video,          accent: "#a78bfa" },
+            ].map(s => (
+              <div key={s.label} className="ds-card" style={{ padding: "20px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                  <s.icon style={{ width: 15, height: 15, color: s.accent }} />
+                  <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0 }}>{s.label}</p>
                 </div>
-                <p className={cn("text-2xl font-bold", stat.color)}>{stat.value}</p>
+                <p className="ds-h3" style={{ color: s.accent, lineHeight: 1 }}>{s.value}</p>
               </div>
             ))}
           </motion.div>
         )}
 
-        {/* Projects Grid */}
+        {/* Grid */}
         {isLoading ? (
-          <div className="flex items-center justify-center py-24">
-            <Loader2 className="w-8 h-8 text-primary animate-spin" />
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "96px 0" }}>
+            <Loader2 style={{ width: 32, height: 32, color: "hsl(var(--primary))", animation: "spin 1s linear infinite" }} />
           </div>
-        ) : projects && projects.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        ) : projects?.length ? (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 24 }}>
             <AnimatePresence>
-              {projects.map((project, i) => {
-                const config = TYPE_CONFIG[project.type] ?? TYPE_CONFIG.design;
-                const Icon = config.icon;
+              {projects.map((p, i) => {
+                const cfg = TYPE_CFG[p.type] ?? TYPE_CFG.design;
+                const Icon = cfg.icon;
                 return (
                   <motion.div
-                    key={project.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ delay: i * 0.05 }}
-                    data-testid={`card-project-${project.id}`}
-                    className="glass-panel rounded-2xl border border-white/5 overflow-hidden group hover:border-primary/20 transition-all duration-300 cursor-pointer"
+                    key={p.id}
+                    initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ delay: i * 0.04 }}
+                    className="ds-card ds-card-hover group"
+                    style={{ overflow: "hidden", padding: 0, cursor: "pointer" }}
                   >
-                    {/* Thumbnail or Placeholder */}
-                    <div className="h-36 bg-gradient-to-br from-white/3 to-transparent relative overflow-hidden">
-                      {project.thumbnailUrl ? (
-                        <img src={project.thumbnailUrl} alt={project.name} className="w-full h-full object-cover" />
+                    {/* Thumbnail */}
+                    <div style={{ height: 140, background: "rgba(255,255,255,0.02)", position: "relative", overflow: "hidden" }}>
+                      {p.thumbnailUrl ? (
+                        <img src={p.thumbnailUrl} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       ) : (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <Icon className="w-16 h-16 text-white/5" />
+                        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                          <Icon style={{ width: 56, height: 56, color: "rgba(255,255,255,0.04)" }} />
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
+                      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(6,13,26,0.8), transparent)" }} />
 
                       {/* Type badge */}
-                      <div className={cn("absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-medium border flex items-center gap-1.5", config.color)}>
-                        <Icon className="w-3 h-3" />
-                        {config.label}
+                      <div style={{ position: "absolute", top: 12, left: 12, display: "flex", alignItems: "center", gap: 5, padding: "4px 10px", borderRadius: 8, background: `${cfg.accent}14`, border: `1px solid ${cfg.accent}30` }}>
+                        <Icon style={{ width: 11, height: 11, color: cfg.accent }} />
+                        <span className="ds-caption" style={{ color: cfg.accent, textTransform: "none", letterSpacing: 0 }}>{cfg.label}</span>
                       </div>
 
-                      {/* Delete button */}
+                      {/* Delete */}
                       <button
-                        data-testid={`button-delete-project-${project.id}`}
-                        onClick={(e) => handleDelete(project.id, e)}
-                        className="absolute top-3 right-3 p-1.5 rounded-lg bg-background/80 border border-white/10 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
+                        onClick={e => handleDelete(p.id, e)}
+                        className="opacity-0 group-hover:opacity-100"
+                        style={{ position: "absolute", top: 12, right: 12, width: 28, height: 28, borderRadius: 8, background: "rgba(6,13,26,0.7)", border: "1px solid rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "hsl(var(--muted-foreground))", transition: "opacity var(--dur-fast)" }}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 style={{ width: 13, height: 13 }} />
                       </button>
                     </div>
 
-                    {/* Content */}
-                    <div className="p-4">
-                      <h3 className="font-bold text-foreground mb-1 group-hover:text-primary transition-colors" data-testid={`text-project-name-${project.id}`}>
-                        {project.name}
-                      </h3>
-                      {project.description && (
-                        <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{project.description}</p>
-                      )}
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <Clock className="w-3 h-3" />
-                        {new Date(project.createdAt).toLocaleDateString()}
-                        <span className={cn("ml-auto px-2 py-0.5 rounded-full text-xs border", 
-                          project.status === "active" ? "border-green-400/30 text-green-400 bg-green-400/10" : "border-white/10 text-muted-foreground"
-                        )}>
-                          {project.status}
+                    {/* Body */}
+                    <div style={{ padding: "16px 20px" }}>
+                      <p className="ds-body" style={{ fontWeight: 700, marginBottom: 4 }}>{p.name}</p>
+                      {p.description && <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 12, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{p.description}</p>}
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <Clock style={{ width: 12, height: 12, color: "hsl(var(--muted-foreground))" }} />
+                        <span className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{new Date(p.createdAt).toLocaleDateString()}</span>
+                        <span style={{ marginLeft: "auto", padding: "2px 8px", borderRadius: 6, fontSize: 11, fontWeight: 500, background: p.status === "active" ? "rgba(74,222,128,0.1)" : "rgba(255,255,255,0.05)", border: p.status === "active" ? "1px solid rgba(74,222,128,0.25)" : "1px solid rgba(255,255,255,0.08)", color: p.status === "active" ? "#4ade80" : "hsl(var(--muted-foreground))" }}>
+                          {p.status}
                         </span>
                       </div>
                     </div>
@@ -162,93 +148,77 @@ export default function Projects() {
             </AnimatePresence>
           </div>
         ) : (
-          <div className="text-center py-24">
-            <LayoutTemplate className="w-16 h-16 text-muted-foreground/20 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-foreground mb-2">No projects yet</h3>
-            <p className="text-muted-foreground text-sm mb-6">Create your first architectural project to get started</p>
-            <button
-              onClick={() => setShowCreate(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-medium hover:bg-primary/20 transition-all"
-            >
-              <Plus className="w-4 h-4" /> Create Project
+          <div style={{ textAlign: "center", padding: "96px 0" }}>
+            <LayoutTemplate style={{ width: 56, height: 56, color: "rgba(255,255,255,0.08)", margin: "0 auto 16px" }} />
+            <h3 className="ds-h4" style={{ marginBottom: 8 }}>No projects yet</h3>
+            <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 24 }}>Create your first architectural project to get started</p>
+            <button onClick={() => setShowCreate(true)} className="btn btn-ghost btn-md">
+              <Plus style={{ width: 16, height: 16 }} /> Create Project
             </button>
           </div>
         )}
-
-        {/* Create Project Modal */}
-        <AnimatePresence>
-          {showCreate && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-xl"
-              onClick={() => setShowCreate(false)}
-            >
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                onClick={(e) => e.stopPropagation()}
-                className="glass-panel rounded-2xl border border-white/10 p-8 w-full max-w-md shadow-2xl"
-              >
-                <h2 className="text-xl font-bold text-foreground mb-6">New Project</h2>
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-xs text-muted-foreground uppercase tracking-widest block mb-2">Project Name</label>
-                    <input
-                      data-testid="input-project-name"
-                      value={newName}
-                      onChange={(e) => setNewName(e.target.value)}
-                      placeholder="e.g. Al-Madinah Tower Facade"
-                      className="w-full bg-transparent border border-white/10 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
-                      onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-                      autoFocus
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs text-muted-foreground uppercase tracking-widest block mb-2">Project Type</label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {Object.entries(TYPE_CONFIG).map(([type, config]) => (
-                        <button
-                          key={type}
-                          data-testid={`type-${type}`}
-                          onClick={() => setNewType(type)}
-                          className={cn(
-                            "flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all",
-                            newType === type
-                              ? "border-primary/50 bg-primary/10 text-primary shadow-[0_0_10px_rgba(201,162,39,0.2)]"
-                              : "border-white/5 text-muted-foreground hover:text-foreground hover:bg-white/3"
-                          )}
-                        >
-                          <config.icon className="w-4 h-4" />
-                          {config.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex gap-3 mt-6">
-                  <button
-                    onClick={() => setShowCreate(false)}
-                    className="flex-1 py-2.5 rounded-xl border border-white/10 text-muted-foreground text-sm hover:text-foreground hover:bg-white/3 transition-all"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    data-testid="button-confirm-create-project"
-                    onClick={handleCreate}
-                    disabled={!newName.trim() || createProject.isPending}
-                    className="flex-1 py-2.5 rounded-xl bg-primary text-background text-sm font-bold disabled:opacity-40 transition-all shadow-[0_0_20px_rgba(201,162,39,0.3)]"
-                  >
-                    {createProject.isPending ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Create Project"}
-                  </button>
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
+
+      {/* Create modal */}
+      <AnimatePresence>
+        {showCreate && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            onClick={() => setShowCreate(false)}
+            style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(6,13,26,0.8)", backdropFilter: "blur(20px)" }}
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.92, opacity: 0 }}
+              onClick={e => e.stopPropagation()}
+              className="glass-panel-strong"
+              style={{ borderRadius: "var(--r-card)", padding: 40, width: "100%", maxWidth: 480 }}
+            >
+              <h2 className="ds-h3" style={{ marginBottom: 32 }}>New Project</h2>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+                <div>
+                  <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>Project Name</p>
+                  <input
+                    value={newName} onChange={e => setNewName(e.target.value)}
+                    placeholder="e.g. Al-Madinah Tower Facade"
+                    className="ds-input"
+                    onKeyDown={e => e.key === "Enter" && handleCreate()}
+                    autoFocus
+                  />
+                </div>
+
+                <div>
+                  <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>Project Type</p>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                    {Object.entries(TYPE_CFG).map(([type, cfg]) => (
+                      <button
+                        key={type} onClick={() => setNewType(type)}
+                        style={{
+                          display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: "var(--r-btn)",
+                          background: newType === type ? `${cfg.accent}12` : "transparent",
+                          border: newType === type ? `1px solid ${cfg.accent}40` : "1px solid rgba(255,255,255,0.07)",
+                          color: newType === type ? cfg.accent : "hsl(var(--muted-foreground))",
+                          cursor: "pointer", transition: "all var(--dur-fast)", fontWeight: 500,
+                          fontSize: "var(--text-small)",
+                        }}
+                      >
+                        <cfg.icon style={{ width: 15, height: 15 }} />{cfg.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", gap: 12, marginTop: 32 }}>
+                <button onClick={() => setShowCreate(false)} className="btn btn-outline btn-md" style={{ flex: 1 }}>Cancel</button>
+                <button onClick={handleCreate} disabled={!newName.trim() || createProject.isPending} className="btn btn-primary btn-md" style={{ flex: 1 }}>
+                  {createProject.isPending ? <Loader2 style={{ width: 16, height: 16, animation: "spin 1s linear infinite" }} /> : "Create Project"}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AppLayout>
   );
 }

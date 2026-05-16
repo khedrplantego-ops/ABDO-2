@@ -5,66 +5,71 @@ import { useState } from "react";
 import { useGenerateOpenaiImage } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 
-const DRAWING_TYPES = [
-  { id: "floor-plan", label: "Floor Plan", desc: "Top-down architectural floor layout", icon: LayoutDashboard },
-  { id: "elevation", label: "Elevation", desc: "Vertical facade technical drawing", icon: ArrowUpRight },
-  { id: "section", label: "Section", desc: "Cross-sectional building view", icon: Layers },
-  { id: "panel-layout", label: "Panel Layout", desc: "Facade cladding panel grid", icon: Square },
+const TYPES = [
+  { id: "floor-plan",   label: "Floor Plan",    desc: "Top-down architectural layout",       icon: LayoutDashboard },
+  { id: "elevation",    label: "Elevation",     desc: "Vertical facade technical drawing",   icon: ArrowUpRight },
+  { id: "section",      label: "Section",       desc: "Cross-sectional building view",       icon: Layers },
+  { id: "panel-layout", label: "Panel Layout",  desc: "Facade cladding panel grid",          icon: Square },
 ];
 
 const SCALES = ["1:50", "1:100", "1:200", "1:500"];
 
 export default function Drawings() {
   const [drawingType, setDrawingType] = useState("floor-plan");
-  const [scale, setScale] = useState("1:100");
+  const [scale, setScale]             = useState("1:100");
   const [description, setDescription] = useState("");
-  const [generatedDrawing, setGeneratedDrawing] = useState<string | null>(null);
+  const [drawing, setDrawing]         = useState<string | null>(null);
   const generateImage = useGenerateOpenaiImage();
 
   const handleGenerate = async () => {
     if (!description.trim()) return;
-    const type = DRAWING_TYPES.find(t => t.id === drawingType);
-    const prompt = `Professional architectural ${type?.label} technical drawing, ${description}, scale ${scale}. Black and white line drawing, clean architectural drafting style, AutoCAD style, precise technical illustration with dimension lines and annotations, white background.`;
-    const result = await generateImage.mutateAsync({ data: { prompt, size: "1024x1024" } });
-    setGeneratedDrawing(`data:image/png;base64,${result.b64_json}`);
+    const type = TYPES.find(t => t.id === drawingType);
+    const prompt = `Professional architectural ${type?.label} technical drawing, ${description}, scale ${scale}. Black and white line drawing, clean architectural drafting style, AutoCAD precision, dimension lines and annotations, white background.`;
+    const r = await generateImage.mutateAsync({ data: { prompt } });
+    setDrawing(`data:image/png;base64,${r.b64_json}`);
   };
 
   return (
     <AppLayout>
-      <div className="max-w-6xl mx-auto px-6 py-8">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center shadow-[0_0_15px_rgba(201,162,39,0.2)]">
-              <FileText className="w-5 h-5 text-primary" />
+      <div className="ds-container" style={{ paddingTop: 40, paddingBottom: 40 }}>
+
+        {/* Header */}
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} style={{ marginBottom: 40 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+            <div className="icon-box icon-box-md icon-box-glow">
+              <FileText style={{ width: 18, height: 18, color: "hsl(var(--primary))" }} />
             </div>
-            <h1 className="text-2xl font-bold text-foreground">Technical Drawings</h1>
+            <h1 className="ds-h3">Technical Drawings</h1>
           </div>
-          <p className="text-muted-foreground text-sm">Generate professional architectural drawings, plans, and elevations</p>
+          <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", paddingLeft: 52 }}>
+            Generate professional architectural drawings, plans, and elevations
+          </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 32 }}>
+
           {/* Controls */}
-          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="space-y-5">
-            {/* Drawing Type */}
+          <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+
+            {/* Type */}
             <div>
-              <label className="text-xs text-muted-foreground uppercase tracking-widest font-medium block mb-3">Drawing Type</label>
-              <div className="space-y-2">
-                {DRAWING_TYPES.map((type) => (
+              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 12 }}>Drawing Type</p>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {TYPES.map(t => (
                   <button
-                    key={type.id}
-                    data-testid={`drawing-type-${type.id}`}
-                    onClick={() => setDrawingType(type.id)}
-                    className={cn(
-                      "w-full text-left flex items-center gap-3 p-3.5 rounded-xl border transition-all",
-                      drawingType === type.id
-                        ? "border-primary/50 bg-primary/10 shadow-[0_0_10px_rgba(201,162,39,0.15)]"
-                        : "border-white/5 hover:border-white/10 hover:bg-white/2"
-                    )}
+                    key={t.id} onClick={() => setDrawingType(t.id)}
+                    style={{
+                      display: "flex", alignItems: "center", gap: 12, textAlign: "left",
+                      padding: "12px 16px", borderRadius: "var(--r-btn)",
+                      background: drawingType === t.id ? "rgba(201,162,39,0.08)" : "transparent",
+                      border: drawingType === t.id ? "1px solid rgba(201,162,39,0.3)" : "1px solid rgba(255,255,255,0.07)",
+                      cursor: "pointer", transition: "all var(--dur-fast)",
+                    }}
                   >
-                    <type.icon className={cn("w-4 h-4", drawingType === type.id ? "text-primary" : "text-muted-foreground")} />
+                    <t.icon style={{ width: 16, height: 16, color: drawingType === t.id ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))", flexShrink: 0 }} />
                     <div>
-                      <p className={cn("text-sm font-medium", drawingType === type.id ? "text-primary" : "text-foreground")}>{type.label}</p>
-                      <p className="text-xs text-muted-foreground">{type.desc}</p>
+                      <p className="ds-small" style={{ fontWeight: 600, color: drawingType === t.id ? "hsl(var(--primary))" : "hsl(var(--foreground))", marginBottom: 1 }}>{t.label}</p>
+                      <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{t.desc}</p>
                     </div>
                   </button>
                 ))}
@@ -73,19 +78,18 @@ export default function Drawings() {
 
             {/* Scale */}
             <div>
-              <label className="text-xs text-muted-foreground uppercase tracking-widest font-medium block mb-3">Scale</label>
-              <div className="grid grid-cols-2 gap-2">
-                {SCALES.map((s) => (
+              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 12 }}>Scale</p>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                {SCALES.map(s => (
                   <button
-                    key={s}
-                    data-testid={`scale-${s.replace(":", "-")}`}
-                    onClick={() => setScale(s)}
-                    className={cn(
-                      "py-2.5 rounded-xl border text-sm font-mono font-medium transition-all",
-                      scale === s
-                        ? "border-primary/50 bg-primary/10 text-primary"
-                        : "border-white/5 text-muted-foreground hover:text-foreground hover:bg-white/3"
-                    )}
+                    key={s} onClick={() => setScale(s)}
+                    className="btn btn-sm"
+                    style={{
+                      fontFamily: "monospace",
+                      background: scale === s ? "rgba(201,162,39,0.08)" : "transparent",
+                      border: scale === s ? "1px solid rgba(201,162,39,0.3)" : "1px solid rgba(255,255,255,0.07)",
+                      color: scale === s ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))",
+                    }}
                   >
                     {s}
                   </button>
@@ -95,99 +99,83 @@ export default function Drawings() {
 
             {/* Description */}
             <div>
-              <label className="text-xs text-muted-foreground uppercase tracking-widest font-medium block mb-2">Building Description</label>
+              <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>Building Description</p>
               <textarea
-                data-testid="input-drawing-description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                value={description} onChange={e => setDescription(e.target.value)}
                 placeholder="e.g. 3-bedroom apartment, 150sqm, open-plan kitchen/living area, two bathrooms..."
-                className="w-full bg-transparent border border-white/10 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:border-primary/50 transition-colors h-28"
+                className="ds-textarea"
+                rows={5}
               />
             </div>
 
             {/* Generate */}
             <button
-              data-testid="button-generate-drawing"
-              onClick={handleGenerate}
-              disabled={!description.trim() || generateImage.isPending}
-              className="w-full py-4 rounded-xl bg-primary text-background font-bold text-sm disabled:opacity-40 transition-all shadow-[0_0_20px_rgba(201,162,39,0.3)] hover:shadow-[0_0_40px_rgba(201,162,39,0.5)] hover:bg-primary/80"
+              onClick={handleGenerate} disabled={!description.trim() || generateImage.isPending}
+              className="btn btn-primary btn-lg" style={{ width: "100%" }}
             >
-              {generateImage.isPending ? (
-                <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Generating...</span>
-              ) : "Generate Drawing"}
+              {generateImage.isPending
+                ? <><Loader2 style={{ width: 16, height: 16, animation: "spin 1s linear infinite" }} /> Generating...</>
+                : "Generate Drawing"
+              }
             </button>
           </motion.div>
 
-          {/* Drawing Output */}
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="lg:col-span-2">
+          {/* Output */}
+          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }}>
             <AnimatePresence mode="wait">
-              {generatedDrawing ? (
-                <motion.div key="drawing" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
-                  {/* Drawing Header */}
-                  <div className="glass-panel rounded-xl p-4 border border-white/5 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <FileText className="w-4 h-4 text-primary" />
+              {drawing ? (
+                <motion.div key="drawing" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                  {/* Meta bar */}
+                  <div className="ds-card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <FileText style={{ width: 16, height: 16, color: "hsl(var(--primary))" }} />
                       <div>
-                        <p className="text-sm font-medium text-foreground">{DRAWING_TYPES.find(t => t.id === drawingType)?.label}</p>
-                        <p className="text-xs text-muted-foreground">Scale: {scale} — AK P-PRO™ Generated</p>
+                        <p className="ds-small" style={{ fontWeight: 600 }}>{TYPES.find(t => t.id === drawingType)?.label}</p>
+                        <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>Scale: {scale} — AK P-PRO™</p>
                       </div>
                     </div>
                     <a
-                      href={generatedDrawing}
-                      download="drawing.png"
-                      data-testid="button-download-drawing"
-                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/10 text-xs text-muted-foreground hover:text-foreground hover:bg-white/5 transition-all"
+                      href={drawing} download="drawing.png"
+                      className="btn btn-outline btn-sm"
+                      style={{ display: "flex", alignItems: "center", gap: 6 }}
                     >
-                      <Download className="w-3.5 h-3.5" /> Download
+                      <Download style={{ width: 13, height: 13 }} /> Download
                     </a>
                   </div>
 
                   {/* Drawing */}
-                  <div className="bg-white rounded-2xl overflow-hidden shadow-2xl">
-                    <img
-                      src={generatedDrawing}
-                      alt={`Generated ${drawingType}`}
-                      className="w-full"
-                      data-testid="img-generated-drawing"
-                    />
+                  <div style={{ background: "#fff", borderRadius: "var(--r-card)", overflow: "hidden", boxShadow: "0 8px 40px rgba(0,0,0,0.4)" }}>
+                    <img src={drawing} alt={`Generated ${drawingType}`} style={{ width: "100%", display: "block" }} />
                   </div>
 
                   {/* Legend */}
-                  <div className="grid grid-cols-3 gap-3">
-                    {["Walls", "Openings", "Annotations"].map((item) => (
-                      <div key={item} className="glass-panel rounded-xl p-3 border border-white/5 text-center">
-                        <div className="w-6 h-1 bg-foreground rounded mx-auto mb-1.5" />
-                        <p className="text-xs text-muted-foreground">{item}</p>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
+                    {["Walls", "Openings", "Annotations"].map(item => (
+                      <div key={item} className="ds-card" style={{ padding: "12px 16px", textAlign: "center" }}>
+                        <div style={{ width: 24, height: 2, background: "hsl(var(--foreground))", borderRadius: 1, margin: "0 auto 8px" }} />
+                        <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{item}</p>
                       </div>
                     ))}
                   </div>
                 </motion.div>
               ) : (
-                <motion.div
-                  key="empty"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="h-full glass-panel rounded-2xl border border-white/5 flex flex-col items-center justify-center gap-4 py-24"
+                <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                  className="ds-card"
+                  style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "96px 32px", textAlign: "center" }}
                 >
                   {generateImage.isPending ? (
                     <>
-                      <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                        className="w-12 h-12 border-2 border-primary/30 border-t-primary rounded-full"
+                      <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                        style={{ width: 48, height: 48, borderRadius: "50%", border: "2px solid rgba(201,162,39,0.2)", borderTopColor: "hsl(var(--primary))", marginBottom: 16 }}
                       />
-                      <div className="text-center">
-                        <p className="text-sm font-medium text-foreground mb-1">Drawing in progress...</p>
-                        <p className="text-xs text-muted-foreground">Generating technical documentation</p>
-                      </div>
+                      <p className="ds-body" style={{ fontWeight: 500, marginBottom: 6 }}>Drawing in progress...</p>
+                      <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>Generating technical documentation</p>
                     </>
                   ) : (
                     <>
-                      <FileText className="w-16 h-16 text-muted-foreground/15" />
-                      <div className="text-center">
-                        <p className="text-sm font-medium text-foreground mb-1">Technical Drawing Output</p>
-                        <p className="text-xs text-muted-foreground max-w-48">Configure your drawing parameters and click generate to produce technical documentation</p>
-                      </div>
+                      <FileText style={{ width: 56, height: 56, color: "rgba(255,255,255,0.08)", marginBottom: 16 }} />
+                      <p className="ds-body" style={{ fontWeight: 500, marginBottom: 8 }}>Technical Drawing Output</p>
+                      <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))", maxWidth: 240 }}>Configure drawing parameters and click generate to produce technical documentation</p>
                     </>
                   )}
                 </motion.div>

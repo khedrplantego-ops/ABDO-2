@@ -1,552 +1,471 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mic, MicOff, Send, Plus, Trash2, Phone, PhoneOff, MessageSquare, Image, FileText, BarChart3, Layers, ChevronRight, Bot, User, Loader2, X } from "lucide-react";
+import {
+  Mic, Send, Plus, Trash2, Phone, PhoneOff, MessageSquare,
+  Image, BarChart3, FileText, ChevronRight, Bot, User, Loader2, X, MicOff,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   useListOpenaiConversations,
   useCreateOpenaiConversation,
   useGetOpenaiConversation,
   useDeleteOpenaiConversation,
+  useGenerateOpenaiImage,
   getListOpenaiConversationsQueryKey,
   getGetOpenaiConversationQueryKey,
-  useGenerateOpenaiImage,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useVoiceRecorder, useVoiceStream } from "@workspace/integrations-openai-ai-react/audio";
 
-const OUTPUT_TABS = [
-  { id: "chat", label: "Chat", icon: MessageSquare },
-  { id: "image", label: "Design", icon: Image },
-  { id: "boq", label: "BOQ", icon: BarChart3 },
+const TABS = [
+  { id: "chat",     label: "Chat",     icon: MessageSquare },
+  { id: "image",    label: "Design",   icon: Image },
+  { id: "boq",      label: "BOQ",      icon: BarChart3 },
   { id: "drawings", label: "Drawings", icon: FileText },
 ];
 
-interface Message {
-  role: "user" | "assistant";
-  content: string;
-  id?: number;
-}
+const QUICK_ACTIONS = [
+  "Design a modern glass facade",
+  "Generate BOQ for ACP cladding",
+  "Explain curtain wall systems",
+  "Suggest materials for desert climate",
+  "Analyze structural efficiency",
+];
+
+interface Msg { role: "user" | "assistant"; content: string; id?: number; }
 
 export default function AiTools() {
-  const queryClient = useQueryClient();
-  const [activeConvId, setActiveConvId] = useState<number | null>(null);
-  const [inputText, setInputText] = useState("");
-  const [isStreaming, setIsStreaming] = useState(false);
-  const [streamingContent, setStreamingContent] = useState("");
-  const [activeTab, setActiveTab] = useState("chat");
-  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
-  const [imagePrompt, setImagePrompt] = useState("");
-  const [showCallUI, setShowCallUI] = useState(false);
-  const [callAccepted, setCallAccepted] = useState(false);
-  const [voiceTranscript, setVoiceTranscript] = useState("");
-  const [boqContent, setBoqContent] = useState<string[]>([]);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const qc = useQueryClient();
+  const [activeId, setActiveId]       = useState<number | null>(null);
+  const [inputText, setInputText]     = useState("");
+  const [isStreaming, setIsStreaming]  = useState(false);
+  const [streamContent, setStreamContent] = useState("");
+  const [activeTab, setActiveTab]     = useState("chat");
+  const [generatedImg, setGeneratedImg] = useState<string | null>(null);
+  const [imgPrompt, setImgPrompt]     = useState("");
+  const [showCall, setShowCall]       = useState(false);
+  const [callActive, setCallActive]   = useState(false);
+  const [voiceText, setVoiceText]     = useState("");
+  const [boqLines, setBoqLines]       = useState<string[]>([]);
+  const bottomRef = useRef<HTMLDivElement>(null);
 
-  const { data: conversations } = useListOpenaiConversations();
-  const { data: conversation } = useGetOpenaiConversation(activeConvId!, {
-    query: { enabled: !!activeConvId, queryKey: getGetOpenaiConversationQueryKey(activeConvId!) },
-  });
-  const createConv = useCreateOpenaiConversation();
-  const deleteConv = useDeleteOpenaiConversation();
-  const generateImage = useGenerateOpenaiImage();
+  const { data: convs }    = useListOpenaiConversations();
+  const { data: conv }     = useGetOpenaiConversation(activeId!, { query: { enabled: !!activeId, queryKey: getGetOpenaiConversationQueryKey(activeId!) } });
+  const createConv         = useCreateOpenaiConversation();
+  const deleteConv         = useDeleteOpenaiConversation();
+  const generateImage      = useGenerateOpenaiImage();
+  const workletPath        = import.meta.env.BASE_URL + "audio-playback-worklet.js";
+  const { state: recState, startRecording, stopRecording } = useVoiceRecorder();
+  const voiceStream        = useVoiceStream({ workletPath, onTranscript: (_, f) => setVoiceText(f) });
 
-  const workletPath = import.meta.env.BASE_URL + "audio-playback-worklet.js";
-  const { state: recordingState, startRecording, stopRecording } = useVoiceRecorder();
-  const voiceStream = useVoiceStream({
-    workletPath,
-    onTranscript: (_, full) => setVoiceTranscript(full),
-  });
+  const msgs = (conv?.messages ?? []) as Msg[];
 
-  const messages = (conversation?.messages ?? []) as Message[];
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, streamContent]);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, streamingContent]);
-
-  const handleNewConversation = async () => {
-    const conv = await createConv.mutateAsync({ data: { title: `Session ${new Date().toLocaleDateString()}` } });
-    setActiveConvId(conv.id);
-    queryClient.invalidateQueries({ queryKey: getListOpenaiConversationsQueryKey() });
+  const newSession = async () => {
+    const c = await createConv.mutateAsync({ data: { title: `Session ${new Date().toLocaleDateString()}` } });
+    setActiveId(c.id);
+    qc.invalidateQueries({ queryKey: getListOpenaiConversationsQueryKey() });
   };
 
-  const handleDeleteConversation = async (id: number, e: React.MouseEvent) => {
+  const deleteSession = async (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
     await deleteConv.mutateAsync({ id });
-    if (activeConvId === id) setActiveConvId(null);
-    queryClient.invalidateQueries({ queryKey: getListOpenaiConversationsQueryKey() });
+    if (activeId === id) setActiveId(null);
+    qc.invalidateQueries({ queryKey: getListOpenaiConversationsQueryKey() });
   };
 
-  const handleSendMessage = useCallback(async () => {
-    if (!inputText.trim() || !activeConvId || isStreaming) return;
+  const sendMessage = useCallback(async () => {
+    if (!inputText.trim() || !activeId || isStreaming) return;
     const text = inputText;
     setInputText("");
     setIsStreaming(true);
-    setStreamingContent("");
-
-    // Detect BOQ request
+    setStreamContent("");
     const isBOQ = /boq|كميات|quantities|materials|cost/i.test(text);
-
     try {
       const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-      const response = await fetch(`${base}/api/openai/conversations/${activeConvId}/messages`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch(`${base}/api/openai/conversations/${activeId}/messages`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: text }),
       });
-
-      const reader = response.body!.getReader();
-      const decoder = new TextDecoder();
+      const reader = res.body!.getReader();
+      const dec = new TextDecoder();
       let full = "";
-
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        const chunk = decoder.decode(value);
-        const lines = chunk.split("\n");
-        for (const line of lines) {
-          if (line.startsWith("data: ")) {
-            try {
-              const data = JSON.parse(line.slice(6));
-              if (data.content) {
-                full += data.content;
-                setStreamingContent(full);
-              }
-              if (data.done) {
-                if (isBOQ) {
-                  setBoqContent(full.split("\n").filter(Boolean));
-                  setActiveTab("boq");
-                }
-              }
-            } catch {}
-          }
+        for (const line of dec.decode(value).split("\n")) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const d = JSON.parse(line.slice(6));
+            if (d.content) { full += d.content; setStreamContent(full); }
+            if (d.done && isBOQ) { setBoqLines(full.split("\n").filter(Boolean)); setActiveTab("boq"); }
+          } catch {}
         }
       }
+      qc.invalidateQueries({ queryKey: getGetOpenaiConversationQueryKey(activeId) });
+    } finally { setIsStreaming(false); setStreamContent(""); }
+  }, [inputText, activeId, isStreaming, qc]);
 
-      queryClient.invalidateQueries({ queryKey: getGetOpenaiConversationQueryKey(activeConvId) });
-    } finally {
-      setIsStreaming(false);
-      setStreamingContent("");
+  const openCall = async () => {
+    if (!activeId) {
+      const c = await createConv.mutateAsync({ data: { title: "Voice Session" } });
+      setActiveId(c.id);
+      qc.invalidateQueries({ queryKey: getListOpenaiConversationsQueryKey() });
     }
-  }, [inputText, activeConvId, isStreaming, queryClient]);
-
-  const handleVoiceToggle = async () => {
-    if (!activeConvId) {
-      const conv = await createConv.mutateAsync({ data: { title: "Voice Session" } });
-      setActiveConvId(conv.id);
-      queryClient.invalidateQueries({ queryKey: getListOpenaiConversationsQueryKey() });
-      setShowCallUI(true);
-      return;
-    }
-    setShowCallUI(true);
+    setShowCall(true);
   };
 
-  const handleAcceptCall = async () => {
-    setCallAccepted(true);
-    await startRecording();
-  };
+  const acceptCall = async () => { setCallActive(true); await startRecording(); };
 
-  const handleEndVoice = async () => {
-    if (recordingState === "recording") {
+  const endCall = async () => {
+    if (recState === "recording") {
       const blob = await stopRecording();
-      const arrayBuffer = await blob.arrayBuffer();
-      const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
       const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-      await voiceStream.streamVoiceResponse(
-        `${base}/api/openai/conversations/${activeConvId}/voice-messages`,
-        blob
-      );
-      queryClient.invalidateQueries({ queryKey: getGetOpenaiConversationQueryKey(activeConvId!) });
+      await voiceStream.streamVoiceResponse(`${base}/api/openai/conversations/${activeId}/voice-messages`, blob);
+      qc.invalidateQueries({ queryKey: getGetOpenaiConversationQueryKey(activeId!) });
     }
-    setCallAccepted(false);
-    setShowCallUI(false);
-    setVoiceTranscript("");
+    setCallActive(false); setShowCall(false); setVoiceText("");
   };
 
-  const handleGenerateImage = async () => {
-    if (!imagePrompt.trim()) return;
-    const result = await generateImage.mutateAsync({ data: { prompt: imagePrompt, size: "1024x1024" } });
-    setGeneratedImage(`data:image/png;base64,${result.b64_json}`);
+  const genImage = async () => {
+    if (!imgPrompt.trim()) return;
+    const r = await generateImage.mutateAsync({ data: { prompt: imgPrompt } });
+    setGeneratedImg(`data:image/png;base64,${r.b64_json}`);
   };
 
   return (
     <AppLayout>
-      <div className="flex h-[calc(100vh-4rem)] overflow-hidden">
-        {/* Left Panel — Conversation History */}
-        <motion.div
-          initial={{ x: -20, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          className="w-64 flex-shrink-0 glass-panel border-r border-white/5 flex flex-col"
+      <div style={{ display: "flex", height: "calc(100vh - var(--navbar-h))", overflow: "hidden" }}>
+
+        {/* ── Left sidebar ───────────────────────── */}
+        <motion.aside
+          initial={{ x: -16, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
+          transition={{ duration: 0.35 }}
+          className="glass-panel"
+          style={{ width: 240, flexShrink: 0, display: "flex", flexDirection: "column", borderRight: "1px solid rgba(255,255,255,0.06)" }}
         >
-          <div className="p-4 border-b border-white/5">
+          <div style={{ padding: "16px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
             <button
-              data-testid="button-new-conversation"
-              onClick={handleNewConversation}
-              disabled={createConv.isPending}
-              className="w-full flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary/10 border border-primary/30 text-primary text-sm font-medium hover:bg-primary/20 transition-all shadow-[0_0_15px_rgba(201,162,39,0.1)] hover:shadow-[0_0_20px_rgba(201,162,39,0.2)]"
+              onClick={newSession} disabled={createConv.isPending}
+              className="btn btn-ghost btn-sm"
+              style={{ width: "100%", justifyContent: "flex-start", gap: "8px" }}
             >
-              <Plus className="w-4 h-4" />
-              New Session
+              <Plus style={{ width: 14, height: 14 }} /> New Session
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-3 space-y-1">
-            {conversations?.map((conv) => (
+          <div style={{ flex: 1, overflowY: "auto", padding: "8px" }} className="space-y-0.5">
+            {convs?.map((c) => (
               <div
-                key={conv.id}
-                data-testid={`conv-item-${conv.id}`}
-                onClick={() => setActiveConvId(conv.id)}
-                className={cn(
-                  "group flex items-center gap-2 px-3 py-2.5 rounded-lg cursor-pointer transition-all duration-200 text-sm",
-                  activeConvId === conv.id
-                    ? "bg-primary/10 text-primary border border-primary/30"
-                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
-                )}
+                key={c.id} onClick={() => setActiveId(c.id)}
+                className="group"
+                style={{
+                  display: "flex", alignItems: "center", gap: "8px",
+                  padding: "8px 10px", borderRadius: "10px", cursor: "pointer",
+                  background: activeId === c.id ? "rgba(201,162,39,0.08)" : "transparent",
+                  border: activeId === c.id ? "1px solid rgba(201,162,39,0.25)" : "1px solid transparent",
+                  transition: "all var(--dur-fast)",
+                }}
               >
-                <MessageSquare className="w-3.5 h-3.5 flex-shrink-0" />
-                <span className="flex-1 truncate font-medium">{conv.title}</span>
-                <button
-                  data-testid={`button-delete-conv-${conv.id}`}
-                  onClick={(e) => handleDeleteConversation(conv.id, e)}
-                  className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-destructive transition-all"
+                <MessageSquare style={{ width: 13, height: 13, color: activeId === c.id ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))", flexShrink: 0 }} />
+                <span
+                  className="ds-small"
+                  style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 500, color: activeId === c.id ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))" }}
                 >
-                  <Trash2 className="w-3 h-3" />
+                  {c.title}
+                </span>
+                <button
+                  onClick={(e) => deleteSession(c.id, e)}
+                  className="opacity-0 group-hover:opacity-100"
+                  style={{ padding: 2, color: "hsl(var(--muted-foreground))", transition: "opacity var(--dur-fast)", background: "none", border: "none", cursor: "pointer" }}
+                >
+                  <Trash2 style={{ width: 12, height: 12 }} />
                 </button>
               </div>
             ))}
-            {(!conversations || conversations.length === 0) && (
-              <p className="text-xs text-muted-foreground text-center py-8 px-4">
-                No sessions yet. Start a new one.
+            {!convs?.length && (
+              <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))", textAlign: "center", padding: "32px 16px" }}>
+                No sessions yet.
               </p>
             )}
           </div>
-        </motion.div>
+        </motion.aside>
 
-        {/* Center — Main AI Chat Area */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {activeConvId ? (
+        {/* ── Center chat ────────────────────────── */}
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+          {activeId ? (
             <>
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-4">
+              <div style={{ flex: 1, overflowY: "auto", padding: "32px 32px 16px" }} className="space-y-4">
                 <AnimatePresence initial={false}>
-                  {messages.map((msg, i) => (
-                    <motion.div
-                      key={msg.id ?? i}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      className={cn("flex gap-3", msg.role === "user" ? "justify-end" : "justify-start")}
+                  {msgs.map((m, i) => (
+                    <motion.div key={m.id ?? i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                      style={{ display: "flex", gap: "12px", justifyContent: m.role === "user" ? "flex-end" : "flex-start" }}
                     >
-                      {msg.role === "assistant" && (
-                        <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center flex-shrink-0 shadow-[0_0_10px_rgba(201,162,39,0.2)]">
-                          <Bot className="w-4 h-4 text-primary" />
+                      {m.role === "assistant" && (
+                        <div className="icon-box icon-box-sm icon-box-glow" style={{ flexShrink: 0 }}>
+                          <Bot style={{ width: 14, height: 14, color: "hsl(var(--primary))" }} />
                         </div>
                       )}
-                      <div className={cn(
-                        "max-w-[70%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
-                        msg.role === "user"
-                          ? "bg-primary/10 border border-primary/20 text-foreground rounded-tr-sm"
-                          : "glass-panel text-foreground rounded-tl-sm"
-                      )}>
-                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                      <div
+                        className="ds-small"
+                        style={{
+                          maxWidth: "70%", padding: "12px 16px",
+                          borderRadius: m.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
+                          background: m.role === "user" ? "rgba(201,162,39,0.1)" : "rgba(255,255,255,0.04)",
+                          border: m.role === "user" ? "1px solid rgba(201,162,39,0.2)" : "1px solid rgba(255,255,255,0.07)",
+                          lineHeight: "var(--lh-body)", whiteSpace: "pre-wrap",
+                          color: "hsl(var(--foreground))",
+                        }}
+                      >
+                        {m.content}
                       </div>
-                      {msg.role === "user" && (
-                        <div className="w-8 h-8 rounded-lg bg-secondary/20 border border-white/10 flex items-center justify-center flex-shrink-0">
-                          <User className="w-4 h-4 text-foreground" />
+                      {m.role === "user" && (
+                        <div style={{ width: 30, height: 30, borderRadius: 8, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.09)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                          <User style={{ width: 14, height: 14, color: "hsl(var(--muted-foreground))" }} />
                         </div>
                       )}
                     </motion.div>
                   ))}
                 </AnimatePresence>
 
-                {/* Streaming message */}
-                {isStreaming && streamingContent && (
-                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center flex-shrink-0 shadow-[0_0_10px_rgba(201,162,39,0.3)] animate-pulse">
-                      <Bot className="w-4 h-4 text-primary" />
+                {/* Streaming */}
+                {isStreaming && streamContent && (
+                  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} style={{ display: "flex", gap: "12px" }}>
+                    <div className="icon-box icon-box-sm icon-box-glow-md" style={{ flexShrink: 0, animation: "pulse 1s infinite" }}>
+                      <Bot style={{ width: 14, height: 14, color: "hsl(var(--primary))" }} />
                     </div>
-                    <div className="max-w-[70%] glass-panel rounded-2xl rounded-tl-sm px-4 py-3 text-sm leading-relaxed">
-                      <p className="whitespace-pre-wrap">{streamingContent}</p>
-                      <span className="inline-block w-1.5 h-4 bg-primary/70 ml-0.5 animate-pulse rounded-sm" />
-                    </div>
-                  </motion.div>
-                )}
-
-                {isStreaming && !streamingContent && (
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center flex-shrink-0">
-                      <Loader2 className="w-4 h-4 text-primary animate-spin" />
-                    </div>
-                    <div className="glass-panel rounded-2xl rounded-tl-sm px-4 py-3">
-                      <div className="flex gap-1">
-                        {[0, 1, 2].map(i => (
-                          <div key={i} className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: `${i * 0.1}s` }} />
-                        ))}
-                      </div>
+                    <div className="ds-small" style={{ maxWidth: "70%", padding: "12px 16px", borderRadius: "16px 16px 16px 4px", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", lineHeight: "var(--lh-body)", whiteSpace: "pre-wrap" }}>
+                      {streamContent}<span style={{ display: "inline-block", width: 6, height: 14, background: "hsl(var(--primary) / 0.7)", marginLeft: 2, borderRadius: 2, animation: "pulse 0.8s infinite" }} />
                     </div>
                   </motion.div>
                 )}
-                <div ref={messagesEndRef} />
+                {isStreaming && !streamContent && (
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: "flex", gap: "12px" }}>
+                    <div className="icon-box icon-box-sm" style={{ flexShrink: 0 }}>
+                      <Loader2 style={{ width: 14, height: 14, color: "hsl(var(--primary))", animation: "spin 1s linear infinite" }} />
+                    </div>
+                    <div style={{ padding: "12px 16px", borderRadius: "16px 16px 16px 4px", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", display: "flex", gap: 6, alignItems: "center" }}>
+                      {[0, 1, 2].map(i => (
+                        <div key={i} style={{ width: 7, height: 7, borderRadius: "50%", background: "hsl(var(--primary) / 0.6)", animation: `bounce 1s ${i * 0.12}s infinite` }} />
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+                <div ref={bottomRef} />
               </div>
 
-              {/* Input Area */}
-              <div className="p-4 border-t border-white/5 glass-panel">
-                <div className="flex items-end gap-3">
-                  <button
-                    data-testid="button-voice-toggle"
-                    onClick={handleVoiceToggle}
-                    className="p-3 rounded-xl border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-all shadow-[0_0_15px_rgba(201,162,39,0.1)] hover:shadow-[0_0_20px_rgba(201,162,39,0.3)] flex-shrink-0"
-                  >
-                    <Mic className="w-5 h-5" />
+              {/* Input bar */}
+              <div
+                className="glass-panel"
+                style={{ padding: "16px 24px", borderTop: "1px solid rgba(255,255,255,0.06)" }}
+              >
+                <div style={{ display: "flex", gap: "10px", alignItems: "flex-end" }}>
+                  <button onClick={openCall} className="btn btn-ghost btn-sm" style={{ flexShrink: 0, width: 44, height: 44, padding: 0, justifyContent: "center" }}>
+                    <Mic style={{ width: 16, height: 16 }} />
                   </button>
                   <textarea
-                    data-testid="input-message"
-                    value={inputText}
-                    onChange={(e) => setInputText(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSendMessage();
-                      }
-                    }}
+                    value={inputText} onChange={e => setInputText(e.target.value)}
+                    onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
                     placeholder="Describe what you want to design, analyze, or generate..."
-                    className="flex-1 bg-transparent border border-white/10 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:border-primary/50 transition-colors min-h-[48px] max-h-[120px]"
+                    className="ds-textarea"
                     rows={1}
+                    style={{ flex: 1, minHeight: 44, maxHeight: 120 }}
                   />
                   <button
-                    data-testid="button-send-message"
-                    onClick={handleSendMessage}
-                    disabled={!inputText.trim() || isStreaming}
-                    className="p-3 rounded-xl bg-primary text-background hover:bg-primary/80 disabled:opacity-40 transition-all shadow-[0_0_20px_rgba(201,162,39,0.3)] hover:shadow-[0_0_30px_rgba(201,162,39,0.5)] flex-shrink-0"
+                    onClick={sendMessage} disabled={!inputText.trim() || isStreaming}
+                    className="btn btn-primary btn-sm"
+                    style={{ flexShrink: 0, width: 44, height: 44, padding: 0, justifyContent: "center" }}
                   >
-                    <Send className="w-5 h-5" />
+                    <Send style={{ width: 16, height: 16 }} />
                   </button>
                 </div>
-                <p className="text-xs text-muted-foreground mt-2 text-center">
-                  Try: "Design a modern glass facade" / "Generate BOQ for ACP cladding" / "Analyze structural systems"
+                <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", textAlign: "center", marginTop: "8px", textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>
+                  Try: "Design a modern glass facade" · "Generate BOQ for ACP cladding" · "Analyze structural systems"
                 </p>
               </div>
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center">
+            <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="text-center max-w-lg px-8"
+                initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }}
+                style={{ textAlign: "center", maxWidth: 400, padding: "0 24px" }}
               >
-                <div className="w-24 h-24 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto mb-8 shadow-[0_0_40px_rgba(201,162,39,0.2)]">
-                  <Bot className="w-12 h-12 text-primary" />
+                <div className="icon-box icon-box-xl icon-box-glow-lg" style={{ margin: "0 auto 32px", boxShadow: "0 0 50px rgba(201,162,39,0.25)" }}>
+                  <Bot style={{ width: 32, height: 32, color: "hsl(var(--primary))" }} />
                 </div>
-                <h2 className="text-3xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-br from-white to-white/50">AI Architect Console</h2>
-                <p className="text-muted-foreground mb-8 leading-relaxed">
-                  Start a new session or select one from the history. Your AI architectural partner is ready.
+                <h2 className="ds-h3" style={{ marginBottom: "16px" }}>AI Architect Console</h2>
+                <p className="ds-body" style={{ color: "hsl(var(--muted-foreground))", marginBottom: "32px", lineHeight: "var(--lh-body)" }}>
+                  Start a new session or select one from history. Your AI partner is ready.
                 </p>
-                <button
-                  data-testid="button-start-session"
-                  onClick={handleNewConversation}
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-primary text-background font-bold hover:bg-primary/80 transition-all shadow-[0_0_30px_rgba(201,162,39,0.4)] hover:shadow-[0_0_50px_rgba(201,162,39,0.6)]"
-                >
-                  <Plus className="w-5 h-5" /> Start New Session
+                <button onClick={newSession} className="btn btn-primary btn-lg">
+                  <Plus style={{ width: 18, height: 18 }} /> Start New Session
                 </button>
               </motion.div>
             </div>
           )}
         </div>
 
-        {/* Right Panel — Outputs */}
-        <motion.div
-          initial={{ x: 20, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          className="w-80 flex-shrink-0 glass-panel border-l border-white/5 flex flex-col"
+        {/* ── Right panel ────────────────────────── */}
+        <motion.aside
+          initial={{ x: 16, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
+          transition={{ duration: 0.35 }}
+          className="glass-panel"
+          style={{ width: 288, flexShrink: 0, display: "flex", flexDirection: "column", borderLeft: "1px solid rgba(255,255,255,0.06)" }}
         >
-          <div className="p-4 border-b border-white/5">
-            <div className="flex gap-1 bg-white/5 rounded-lg p-1">
-              {OUTPUT_TABS.map((tab) => (
+          {/* Tab bar */}
+          <div style={{ padding: "12px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "4px", background: "rgba(255,255,255,0.04)", padding: "4px", borderRadius: "12px" }}>
+              {TABS.map(t => (
                 <button
-                  key={tab.id}
-                  data-testid={`tab-${tab.id}`}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={cn(
-                    "flex-1 flex flex-col items-center gap-1 py-2 px-1 rounded-md text-xs font-medium transition-all",
-                    activeTab === tab.id
-                      ? "bg-primary/10 text-primary border border-primary/30"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
+                  key={t.id} onClick={() => setActiveTab(t.id)}
+                  style={{
+                    display: "flex", flexDirection: "column", alignItems: "center", gap: "4px",
+                    padding: "8px 4px", borderRadius: "8px",
+                    background: activeTab === t.id ? "rgba(201,162,39,0.1)" : "transparent",
+                    border: activeTab === t.id ? "1px solid rgba(201,162,39,0.25)" : "1px solid transparent",
+                    color: activeTab === t.id ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))",
+                    cursor: "pointer", transition: "all var(--dur-fast)",
+                    fontSize: "11px", fontWeight: 500,
+                  }}
                 >
-                  <tab.icon className="w-3.5 h-3.5" />
-                  {tab.label}
+                  <t.icon style={{ width: 13, height: 13 }} />
+                  {t.label}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4">
+          {/* Tab content */}
+          <div style={{ flex: 1, overflowY: "auto", padding: "16px" }}>
             {activeTab === "chat" && (
-              <div className="space-y-3">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Quick Actions</p>
-                {[
-                  "Design a modern glass facade",
-                  "Generate a BOQ for ACP cladding",
-                  "Explain curtain wall systems",
-                  "Suggest facade materials for desert climate",
-                  "Analyze structural efficiency",
-                ].map((action) => (
-                  <button
-                    key={action}
-                    data-testid={`quick-action-${action.slice(0, 10)}`}
-                    onClick={() => {
-                      setInputText(action);
-                    }}
-                    className="w-full text-left p-3 rounded-lg border border-white/5 hover:border-primary/20 hover:bg-primary/5 text-xs text-muted-foreground hover:text-foreground transition-all flex items-center gap-2"
-                  >
-                    <ChevronRight className="w-3 h-3 text-primary flex-shrink-0" />
-                    {action}
-                  </button>
-                ))}
+              <div>
+                <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: "12px" }}>Quick Actions</p>
+                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                  {QUICK_ACTIONS.map(a => (
+                    <button
+                      key={a} onClick={() => setInputText(a)}
+                      className="ds-small"
+                      style={{
+                        textAlign: "left", padding: "10px 12px", borderRadius: "10px",
+                        border: "1px solid rgba(255,255,255,0.06)", background: "transparent",
+                        color: "hsl(var(--muted-foreground))", cursor: "pointer",
+                        display: "flex", alignItems: "center", gap: "8px",
+                        transition: "all var(--dur-fast)",
+                      }}
+                      onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(201,162,39,0.2)"; e.currentTarget.style.color = "hsl(var(--foreground))"; }}
+                      onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)"; e.currentTarget.style.color = "hsl(var(--muted-foreground))"; }}
+                    >
+                      <ChevronRight style={{ width: 12, height: 12, color: "hsl(var(--primary))", flexShrink: 0 }} />
+                      {a}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
             {activeTab === "image" && (
-              <div className="space-y-4">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Design Generator</p>
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))" }}>Design Generator</p>
                 <textarea
-                  data-testid="input-image-prompt"
-                  value={imagePrompt}
-                  onChange={(e) => setImagePrompt(e.target.value)}
+                  value={imgPrompt} onChange={e => setImgPrompt(e.target.value)}
                   placeholder="Describe the architectural design to generate..."
-                  className="w-full bg-transparent border border-white/10 rounded-lg px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:border-primary/50 transition-colors h-24"
+                  className="ds-textarea" rows={4}
                 />
                 <button
-                  data-testid="button-generate-image"
-                  onClick={handleGenerateImage}
-                  disabled={generateImage.isPending || !imagePrompt.trim()}
-                  className="w-full py-2.5 rounded-lg bg-primary text-background text-sm font-medium disabled:opacity-40 transition-all shadow-[0_0_20px_rgba(201,162,39,0.2)] hover:shadow-[0_0_30px_rgba(201,162,39,0.4)]"
+                  onClick={genImage} disabled={generateImage.isPending || !imgPrompt.trim()}
+                  className="btn btn-primary btn-md" style={{ width: "100%" }}
                 >
-                  {generateImage.isPending ? (
-                    <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Generating...</span>
-                  ) : "Generate Design"}
+                  {generateImage.isPending ? <><Loader2 style={{ width: 14, height: 14, animation: "spin 1s linear infinite" }} /> Generating...</> : "Generate Design"}
                 </button>
-                {generatedImage && (
-                  <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
-                    <img src={generatedImage} alt="Generated architectural design" className="w-full rounded-lg border border-white/10" data-testid="img-generated-design" />
-                  </motion.div>
+                {generatedImg && (
+                  <motion.img initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                    src={generatedImg} alt="Generated design"
+                    style={{ width: "100%", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)" }}
+                  />
                 )}
               </div>
             )}
 
             {activeTab === "boq" && (
-              <div className="space-y-3">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Bill of Quantities</p>
-                {boqContent.length > 0 ? (
-                  <div className="space-y-2">
-                    {boqContent.map((line, i) => (
-                      <div key={i} className="p-2.5 rounded-lg border border-white/5 bg-white/2 text-xs text-foreground font-mono">
-                        {line}
+              <div>
+                <p className="ds-caption" style={{ color: "hsl(var(--muted-foreground))", marginBottom: "12px" }}>Bill of Quantities</p>
+                {boqLines.length ? (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                    {boqLines.map((l, i) => (
+                      <div key={i} className="ds-small" style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.06)", fontFamily: "monospace", lineHeight: "var(--lh-body)" }}>
+                        {l}
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-12">
-                    <BarChart3 className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-                    <p className="text-xs text-muted-foreground">Ask the AI to generate a BOQ in the chat. Results will appear here.</p>
+                  <div style={{ textAlign: "center", padding: "48px 0" }}>
+                    <BarChart3 style={{ width: 40, height: 40, color: "rgba(255,255,255,0.1)", margin: "0 auto 12px" }} />
+                    <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>Ask the AI to generate a BOQ. Results appear here.</p>
                   </div>
                 )}
               </div>
             )}
 
             {activeTab === "drawings" && (
-              <div className="text-center py-12">
-                <FileText className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-                <p className="text-xs text-muted-foreground">Explore the Drawings page to generate technical documents.</p>
+              <div style={{ textAlign: "center", padding: "48px 0" }}>
+                <FileText style={{ width: 40, height: 40, color: "rgba(255,255,255,0.1)", margin: "0 auto 12px" }} />
+                <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>Go to the Drawings page to generate technical documents.</p>
               </div>
             )}
           </div>
-        </motion.div>
+        </motion.aside>
       </div>
 
-      {/* Voice Call UI */}
+      {/* ── Voice Call Overlay ──────────────────── */}
       <AnimatePresence>
-        {showCallUI && (
+        {showCall && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-xl"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(6,13,26,0.85)", backdropFilter: "blur(24px)" }}
           >
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              className="relative flex flex-col items-center justify-center gap-8 p-12"
+              initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.85, opacity: 0 }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "32px", position: "relative" }}
             >
-              {/* Animated rings */}
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                {[1, 2, 3].map((i) => (
-                  <div
-                    key={i}
-                    className="absolute rounded-full border border-primary/20 animate-ping"
-                    style={{
-                      width: `${i * 100 + 100}px`,
-                      height: `${i * 100 + 100}px`,
-                      animationDelay: `${i * 0.4}s`,
-                      animationDuration: "2s",
-                    }}
-                  />
+              {/* Rings */}
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+                {[1, 2, 3].map(i => (
+                  <div key={i} style={{ position: "absolute", borderRadius: "50%", border: "1px solid rgba(201,162,39,0.15)", width: `${i * 90 + 110}px`, height: `${i * 90 + 110}px`, animation: `ping 2s ${i * 0.4}s infinite` }} />
                 ))}
               </div>
 
               {/* Orb */}
-              <div className={cn(
-                "relative w-28 h-28 rounded-full border-2 border-primary flex items-center justify-center shadow-[0_0_60px_rgba(201,162,39,0.5)] transition-all",
-                callAccepted && recordingState === "recording" ? "shadow-[0_0_80px_rgba(201,162,39,0.8)] animate-pulse" : ""
-              )}>
-                <div className="absolute inset-2 rounded-full bg-primary/10 backdrop-blur-md" />
-                {callAccepted ? (
-                  recordingState === "recording" ? (
-                    <MicOff className="relative z-10 w-10 h-10 text-primary" />
-                  ) : (
-                    <Mic className="relative z-10 w-10 h-10 text-primary animate-pulse" />
-                  )
-                ) : (
-                  <Phone className="relative z-10 w-10 h-10 text-primary" />
-                )}
+              <div
+                className="icon-box icon-box-xl"
+                style={{ width: 112, height: 112, borderRadius: "50%", border: "2px solid hsl(var(--primary))", boxShadow: callActive ? "0 0 80px rgba(201,162,39,0.8)" : "0 0 50px rgba(201,162,39,0.5)", transition: "box-shadow var(--dur-normal)" }}
+              >
+                {callActive ? <MicOff style={{ width: 32, height: 32, color: "hsl(var(--primary))" }} /> : <Phone style={{ width: 32, height: 32, color: "hsl(var(--primary))" }} />}
               </div>
 
-              <div className="text-center z-10">
-                <p className="text-xl font-bold text-foreground mb-1">AI Architect</p>
-                <p className="text-sm text-muted-foreground">
-                  {!callAccepted ? "AI Architect is calling..." : recordingState === "recording" ? "Listening..." : "Processing..."}
+              <div style={{ textAlign: "center", zIndex: 10 }}>
+                <p className="ds-h4" style={{ marginBottom: "6px" }}>AI Architect</p>
+                <p className="ds-small" style={{ color: "hsl(var(--muted-foreground))" }}>
+                  {!callActive ? "AI Architect is calling..." : recState === "recording" ? "Listening..." : "Processing..."}
                 </p>
-                {voiceTranscript && (
-                  <p className="mt-3 text-sm text-primary max-w-xs text-center">{voiceTranscript}</p>
-                )}
+                {voiceText && <p className="ds-small" style={{ color: "hsl(var(--primary))", marginTop: "12px", maxWidth: 280, textAlign: "center" }}>{voiceText}</p>}
               </div>
 
-              <div className="flex gap-6 z-10">
-                {!callAccepted ? (
+              <div style={{ display: "flex", gap: "24px", zIndex: 10 }}>
+                {!callActive ? (
                   <>
-                    <button
-                      data-testid="button-decline-call"
-                      onClick={() => { setShowCallUI(false); setCallAccepted(false); }}
-                      className="w-16 h-16 rounded-full bg-destructive/20 border border-destructive/40 flex items-center justify-center hover:bg-destructive/30 transition-all"
-                    >
-                      <PhoneOff className="w-6 h-6 text-destructive" />
+                    <button onClick={() => { setShowCall(false); setCallActive(false); }} className="btn btn-destructive" style={{ width: 64, height: 64, borderRadius: "50%", padding: 0 }}>
+                      <PhoneOff style={{ width: 22, height: 22 }} />
                     </button>
-                    <button
-                      data-testid="button-accept-call"
-                      onClick={handleAcceptCall}
-                      className="w-16 h-16 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center hover:bg-primary/30 transition-all shadow-[0_0_30px_rgba(201,162,39,0.4)]"
-                    >
-                      <Phone className="w-6 h-6 text-primary" />
+                    <button onClick={acceptCall} className="btn btn-ghost" style={{ width: 64, height: 64, borderRadius: "50%", padding: 0, boxShadow: "0 0 24px rgba(201,162,39,0.4)" }}>
+                      <Phone style={{ width: 22, height: 22 }} />
                     </button>
                   </>
                 ) : (
-                  <button
-                    data-testid="button-end-call"
-                    onClick={handleEndVoice}
-                    className="w-16 h-16 rounded-full bg-destructive/20 border border-destructive/40 flex items-center justify-center hover:bg-destructive/30 transition-all"
-                  >
-                    <X className="w-6 h-6 text-destructive" />
+                  <button onClick={endCall} className="btn btn-destructive" style={{ width: 64, height: 64, borderRadius: "50%", padding: 0 }}>
+                    <X style={{ width: 22, height: 22 }} />
                   </button>
                 )}
               </div>
