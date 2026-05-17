@@ -21,6 +21,13 @@ import type {
 
 import type {
   ApiError,
+  GeminiConversation,
+  GeminiConversationInput,
+  GeminiConversationWithMessages,
+  GeminiError,
+  GeminiImageInput,
+  GeminiImageOutput,
+  GeminiMessageInput,
   HealthStatus,
   ImageAnalysisInput,
   ImageAnalysisOutput,
@@ -32,6 +39,11 @@ import type {
   OpenaiMessage,
   OpenaiMessageInput,
   OpenaiVoiceMessageInput,
+  OpenrouterConversation,
+  OpenrouterConversationInput,
+  OpenrouterConversationWithMessages,
+  OpenrouterError,
+  OpenrouterMessageInput,
   Project,
   ProjectInput,
   ProjectStats,
@@ -1302,4 +1314,809 @@ export function useGetProjectStats<TData = Awaited<ReturnType<typeof getProjectS
 
 
 
+
+export const getListGeminiConversationsUrl = () => {
+
+
+
+
+  return `/api/gemini/conversations`
+}
+
+/**
+ * @summary List all conversations
+ */
+export const listGeminiConversations = async ( options?: RequestInit): Promise<GeminiConversation[]> => {
+
+  return customFetch<GeminiConversation[]>(getListGeminiConversationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListGeminiConversationsQueryKey = () => {
+    return [
+    `/api/gemini/conversations`
+    ] as const;
+    }
+
+
+export const getListGeminiConversationsQueryOptions = <TData = Awaited<ReturnType<typeof listGeminiConversations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGeminiConversations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListGeminiConversationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listGeminiConversations>>> = ({ signal }) => listGeminiConversations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGeminiConversations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListGeminiConversationsQueryResult = NonNullable<Awaited<ReturnType<typeof listGeminiConversations>>>
+export type ListGeminiConversationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all conversations
+ */
+
+export function useListGeminiConversations<TData = Awaited<ReturnType<typeof listGeminiConversations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGeminiConversations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListGeminiConversationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateGeminiConversationUrl = () => {
+
+
+
+
+  return `/api/gemini/conversations`
+}
+
+/**
+ * @summary Create a new conversation
+ */
+export const createGeminiConversation = async (geminiConversationInput: GeminiConversationInput, options?: RequestInit): Promise<GeminiConversation> => {
+
+  return customFetch<GeminiConversation>(getCreateGeminiConversationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      geminiConversationInput,)
+  }
+);}
+
+
+
+
+export const getCreateGeminiConversationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGeminiConversation>>, TError,{data: BodyType<GeminiConversationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createGeminiConversation>>, TError,{data: BodyType<GeminiConversationInput>}, TContext> => {
+
+const mutationKey = ['createGeminiConversation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createGeminiConversation>>, {data: BodyType<GeminiConversationInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createGeminiConversation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateGeminiConversationMutationResult = NonNullable<Awaited<ReturnType<typeof createGeminiConversation>>>
+    export type CreateGeminiConversationMutationBody = BodyType<GeminiConversationInput>
+    export type CreateGeminiConversationMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a new conversation
+ */
+export const useCreateGeminiConversation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGeminiConversation>>, TError,{data: BodyType<GeminiConversationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createGeminiConversation>>,
+        TError,
+        {data: BodyType<GeminiConversationInput>},
+        TContext
+      > => {
+      return useMutation(getCreateGeminiConversationMutationOptions(options));
+    }
+
+export const getGetGeminiConversationUrl = (id: number,) => {
+
+
+
+
+  return `/api/gemini/conversations/${id}`
+}
+
+/**
+ * @summary Get conversation with messages
+ */
+export const getGeminiConversation = async (id: number, options?: RequestInit): Promise<GeminiConversationWithMessages> => {
+
+  return customFetch<GeminiConversationWithMessages>(getGetGeminiConversationUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGeminiConversationQueryKey = (id: number,) => {
+    return [
+    `/api/gemini/conversations/${id}`
+    ] as const;
+    }
+
+
+export const getGetGeminiConversationQueryOptions = <TData = Awaited<ReturnType<typeof getGeminiConversation>>, TError = ErrorType<GeminiError>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGeminiConversation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGeminiConversationQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGeminiConversation>>> = ({ signal }) => getGeminiConversation(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGeminiConversation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetGeminiConversationQueryResult = NonNullable<Awaited<ReturnType<typeof getGeminiConversation>>>
+export type GetGeminiConversationQueryError = ErrorType<GeminiError>
+
+
+/**
+ * @summary Get conversation with messages
+ */
+
+export function useGetGeminiConversation<TData = Awaited<ReturnType<typeof getGeminiConversation>>, TError = ErrorType<GeminiError>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGeminiConversation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetGeminiConversationQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getDeleteGeminiConversationUrl = (id: number,) => {
+
+
+
+
+  return `/api/gemini/conversations/${id}`
+}
+
+/**
+ * @summary Delete a conversation
+ */
+export const deleteGeminiConversation = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteGeminiConversationUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteGeminiConversationMutationOptions = <TError = ErrorType<GeminiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteGeminiConversation>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteGeminiConversation>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteGeminiConversation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteGeminiConversation>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteGeminiConversation(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteGeminiConversationMutationResult = NonNullable<Awaited<ReturnType<typeof deleteGeminiConversation>>>
+
+    export type DeleteGeminiConversationMutationError = ErrorType<GeminiError>
+
+    /**
+ * @summary Delete a conversation
+ */
+export const useDeleteGeminiConversation = <TError = ErrorType<GeminiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteGeminiConversation>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteGeminiConversation>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteGeminiConversationMutationOptions(options));
+    }
+
+export const getSendGeminiMessageUrl = (id: number,) => {
+
+
+
+
+  return `/api/gemini/conversations/${id}/messages`
+}
+
+/**
+ * @summary Send a message and receive an AI response (SSE stream)
+ */
+export const sendGeminiMessage = async (id: number,
+    geminiMessageInput: GeminiMessageInput, options?: RequestInit): Promise<unknown> => {
+
+  return customFetch<unknown>(getSendGeminiMessageUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      geminiMessageInput,)
+  }
+);}
+
+
+
+
+export const getSendGeminiMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendGeminiMessage>>, TError,{id: number;data: BodyType<GeminiMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendGeminiMessage>>, TError,{id: number;data: BodyType<GeminiMessageInput>}, TContext> => {
+
+const mutationKey = ['sendGeminiMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendGeminiMessage>>, {id: number;data: BodyType<GeminiMessageInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  sendGeminiMessage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendGeminiMessageMutationResult = NonNullable<Awaited<ReturnType<typeof sendGeminiMessage>>>
+    export type SendGeminiMessageMutationBody = BodyType<GeminiMessageInput>
+    export type SendGeminiMessageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Send a message and receive an AI response (SSE stream)
+ */
+export const useSendGeminiMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendGeminiMessage>>, TError,{id: number;data: BodyType<GeminiMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendGeminiMessage>>,
+        TError,
+        {id: number;data: BodyType<GeminiMessageInput>},
+        TContext
+      > => {
+      return useMutation(getSendGeminiMessageMutationOptions(options));
+    }
+
+export const getGenerateGeminiImageUrl = () => {
+
+
+
+
+  return `/api/gemini/generate-image`
+}
+
+/**
+ * @summary Generate an image from a text prompt
+ */
+export const generateGeminiImage = async (geminiImageInput: GeminiImageInput, options?: RequestInit): Promise<GeminiImageOutput> => {
+
+  return customFetch<GeminiImageOutput>(getGenerateGeminiImageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      geminiImageInput,)
+  }
+);}
+
+
+
+
+export const getGenerateGeminiImageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateGeminiImage>>, TError,{data: BodyType<GeminiImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateGeminiImage>>, TError,{data: BodyType<GeminiImageInput>}, TContext> => {
+
+const mutationKey = ['generateGeminiImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateGeminiImage>>, {data: BodyType<GeminiImageInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateGeminiImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateGeminiImageMutationResult = NonNullable<Awaited<ReturnType<typeof generateGeminiImage>>>
+    export type GenerateGeminiImageMutationBody = BodyType<GeminiImageInput>
+    export type GenerateGeminiImageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate an image from a text prompt
+ */
+export const useGenerateGeminiImage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateGeminiImage>>, TError,{data: BodyType<GeminiImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateGeminiImage>>,
+        TError,
+        {data: BodyType<GeminiImageInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateGeminiImageMutationOptions(options));
+    }
+
+export const getListOpenrouterConversationsUrl = () => {
+
+
+
+
+  return `/api/openrouter/conversations`
+}
+
+/**
+ * @summary List all conversations
+ */
+export const listOpenrouterConversations = async ( options?: RequestInit): Promise<OpenrouterConversation[]> => {
+
+  return customFetch<OpenrouterConversation[]>(getListOpenrouterConversationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListOpenrouterConversationsQueryKey = () => {
+    return [
+    `/api/openrouter/conversations`
+    ] as const;
+    }
+
+
+export const getListOpenrouterConversationsQueryOptions = <TData = Awaited<ReturnType<typeof listOpenrouterConversations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpenrouterConversations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOpenrouterConversationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOpenrouterConversations>>> = ({ signal }) => listOpenrouterConversations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOpenrouterConversations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListOpenrouterConversationsQueryResult = NonNullable<Awaited<ReturnType<typeof listOpenrouterConversations>>>
+export type ListOpenrouterConversationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all conversations
+ */
+
+export function useListOpenrouterConversations<TData = Awaited<ReturnType<typeof listOpenrouterConversations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpenrouterConversations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListOpenrouterConversationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateOpenrouterConversationUrl = () => {
+
+
+
+
+  return `/api/openrouter/conversations`
+}
+
+/**
+ * @summary Create a new conversation
+ */
+export const createOpenrouterConversation = async (openrouterConversationInput: OpenrouterConversationInput, options?: RequestInit): Promise<OpenrouterConversation> => {
+
+  return customFetch<OpenrouterConversation>(getCreateOpenrouterConversationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      openrouterConversationInput,)
+  }
+);}
+
+
+
+
+export const getCreateOpenrouterConversationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOpenrouterConversation>>, TError,{data: BodyType<OpenrouterConversationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createOpenrouterConversation>>, TError,{data: BodyType<OpenrouterConversationInput>}, TContext> => {
+
+const mutationKey = ['createOpenrouterConversation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createOpenrouterConversation>>, {data: BodyType<OpenrouterConversationInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createOpenrouterConversation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateOpenrouterConversationMutationResult = NonNullable<Awaited<ReturnType<typeof createOpenrouterConversation>>>
+    export type CreateOpenrouterConversationMutationBody = BodyType<OpenrouterConversationInput>
+    export type CreateOpenrouterConversationMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a new conversation
+ */
+export const useCreateOpenrouterConversation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOpenrouterConversation>>, TError,{data: BodyType<OpenrouterConversationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createOpenrouterConversation>>,
+        TError,
+        {data: BodyType<OpenrouterConversationInput>},
+        TContext
+      > => {
+      return useMutation(getCreateOpenrouterConversationMutationOptions(options));
+    }
+
+export const getGetOpenrouterConversationUrl = (id: number,) => {
+
+
+
+
+  return `/api/openrouter/conversations/${id}`
+}
+
+/**
+ * @summary Get conversation with messages
+ */
+export const getOpenrouterConversation = async (id: number, options?: RequestInit): Promise<OpenrouterConversationWithMessages> => {
+
+  return customFetch<OpenrouterConversationWithMessages>(getGetOpenrouterConversationUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOpenrouterConversationQueryKey = (id: number,) => {
+    return [
+    `/api/openrouter/conversations/${id}`
+    ] as const;
+    }
+
+
+export const getGetOpenrouterConversationQueryOptions = <TData = Awaited<ReturnType<typeof getOpenrouterConversation>>, TError = ErrorType<OpenrouterError>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpenrouterConversation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOpenrouterConversationQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOpenrouterConversation>>> = ({ signal }) => getOpenrouterConversation(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOpenrouterConversation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOpenrouterConversationQueryResult = NonNullable<Awaited<ReturnType<typeof getOpenrouterConversation>>>
+export type GetOpenrouterConversationQueryError = ErrorType<OpenrouterError>
+
+
+/**
+ * @summary Get conversation with messages
+ */
+
+export function useGetOpenrouterConversation<TData = Awaited<ReturnType<typeof getOpenrouterConversation>>, TError = ErrorType<OpenrouterError>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpenrouterConversation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOpenrouterConversationQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getDeleteOpenrouterConversationUrl = (id: number,) => {
+
+
+
+
+  return `/api/openrouter/conversations/${id}`
+}
+
+/**
+ * @summary Delete a conversation
+ */
+export const deleteOpenrouterConversation = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteOpenrouterConversationUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteOpenrouterConversationMutationOptions = <TError = ErrorType<OpenrouterError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOpenrouterConversation>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteOpenrouterConversation>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteOpenrouterConversation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteOpenrouterConversation>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteOpenrouterConversation(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteOpenrouterConversationMutationResult = NonNullable<Awaited<ReturnType<typeof deleteOpenrouterConversation>>>
+
+    export type DeleteOpenrouterConversationMutationError = ErrorType<OpenrouterError>
+
+    /**
+ * @summary Delete a conversation
+ */
+export const useDeleteOpenrouterConversation = <TError = ErrorType<OpenrouterError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOpenrouterConversation>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteOpenrouterConversation>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteOpenrouterConversationMutationOptions(options));
+    }
+
+export const getSendOpenrouterMessageUrl = (id: number,) => {
+
+
+
+
+  return `/api/openrouter/conversations/${id}/messages`
+}
+
+/**
+ * @summary Send a message and receive an AI response (SSE stream)
+ */
+export const sendOpenrouterMessage = async (id: number,
+    openrouterMessageInput: OpenrouterMessageInput, options?: RequestInit): Promise<unknown> => {
+
+  return customFetch<unknown>(getSendOpenrouterMessageUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      openrouterMessageInput,)
+  }
+);}
+
+
+
+
+export const getSendOpenrouterMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendOpenrouterMessage>>, TError,{id: number;data: BodyType<OpenrouterMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendOpenrouterMessage>>, TError,{id: number;data: BodyType<OpenrouterMessageInput>}, TContext> => {
+
+const mutationKey = ['sendOpenrouterMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendOpenrouterMessage>>, {id: number;data: BodyType<OpenrouterMessageInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  sendOpenrouterMessage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendOpenrouterMessageMutationResult = NonNullable<Awaited<ReturnType<typeof sendOpenrouterMessage>>>
+    export type SendOpenrouterMessageMutationBody = BodyType<OpenrouterMessageInput>
+    export type SendOpenrouterMessageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Send a message and receive an AI response (SSE stream)
+ */
+export const useSendOpenrouterMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendOpenrouterMessage>>, TError,{id: number;data: BodyType<OpenrouterMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendOpenrouterMessage>>,
+        TError,
+        {id: number;data: BodyType<OpenrouterMessageInput>},
+        TContext
+      > => {
+      return useMutation(getSendOpenrouterMessageMutationOptions(options));
+    }
 

@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { Activity, LayoutTemplate, Layers, Settings, Video, FileText, Image as ImageIcon, Hexagon } from "lucide-react";
+import { Activity, LayoutTemplate, Layers, Settings, Video, FileText, Image as ImageIcon, Hexagon, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 export function Navbar() {
@@ -10,6 +10,7 @@ export function Navbar() {
   const NAV_ITEMS = [
     { key: "nav_ai_tools",       href: "/ai-tools",       icon: Hexagon },
     { key: "nav_live_architect", href: "/live-architect",  icon: Activity },
+    { key: "nav_image_studio",   href: "/image-studio",   icon: Sparkles },
     { key: "nav_image_analyzer", href: "/image-analyzer",  icon: ImageIcon },
     { key: "nav_projects",       href: "/projects",        icon: LayoutTemplate },
     { key: "nav_video_studio",   href: "/video-studio",    icon: Video },
