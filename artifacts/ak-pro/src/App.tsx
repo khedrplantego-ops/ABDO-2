@@ -14,6 +14,7 @@ import Projects from "@/pages/Projects";
 import VideoStudio from "@/pages/VideoStudio";
 import Drawings from "@/pages/Drawings";
 import Settings from "@/pages/Settings";
+import ImageStudio from "@/pages/ImageStudio";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -35,6 +36,7 @@ function Router() {
       <Route path="/projects" component={Projects} />
       <Route path="/video-studio" component={VideoStudio} />
       <Route path="/drawings" component={Drawings} />
+      <Route path="/image-studio" component={ImageStudio} />
       <Route path="/settings" component={Settings} />
       <Route component={NotFound} />
     </Switch>

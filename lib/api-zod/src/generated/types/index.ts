@@ -7,6 +7,14 @@
  */
 
 export * from './apiError';
+export * from './geminiConversation';
+export * from './geminiConversationInput';
+export * from './geminiConversationWithMessages';
+export * from './geminiError';
+export * from './geminiImageInput';
+export * from './geminiImageOutput';
+export * from './geminiMessage';
+export * from './geminiMessageInput';
 export * from './healthStatus';
 export * from './imageAnalysisInput';
 export * from './imageAnalysisOutput';
@@ -19,6 +27,12 @@ export * from './openaiImageOutput';
 export * from './openaiMessage';
 export * from './openaiMessageInput';
 export * from './openaiVoiceMessageInput';
+export * from './openrouterConversation';
+export * from './openrouterConversationInput';
+export * from './openrouterConversationWithMessages';
+export * from './openrouterError';
+export * from './openrouterMessage';
+export * from './openrouterMessageInput';
 export * from './project';
 export * from './projectInput';
 export * from './projectStats';

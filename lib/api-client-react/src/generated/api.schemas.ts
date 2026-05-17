@@ -137,3 +137,79 @@ export interface ProjectStats {
   recentActivity: Project[];
 }
 
+export interface GeminiConversation {
+  id: number;
+  title: string;
+  createdAt: string;
+}
+
+export interface GeminiMessage {
+  id: number;
+  conversationId: number;
+  role: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface GeminiConversationInput {
+  title: string;
+}
+
+export interface GeminiMessageInput {
+  content: string;
+}
+
+export interface GeminiConversationWithMessages {
+  id: number;
+  title: string;
+  createdAt: string;
+  messages: GeminiMessage[];
+}
+
+export interface GeminiImageInput {
+  prompt: string;
+  model?: string;
+}
+
+export interface GeminiImageOutput {
+  b64_json: string;
+  mimeType: string;
+}
+
+export interface GeminiError {
+  error: string;
+}
+
+export interface OpenrouterConversation {
+  id: number;
+  title: string;
+  createdAt: string;
+}
+
+export interface OpenrouterMessage {
+  id: number;
+  conversationId: number;
+  role: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface OpenrouterConversationInput {
+  title: string;
+}
+
+export interface OpenrouterMessageInput {
+  content: string;
+}
+
+export interface OpenrouterConversationWithMessages {
+  id: number;
+  title: string;
+  createdAt: string;
+  messages: OpenrouterMessage[];
+}
+
+export interface OpenrouterError {
+  error: string;
+}
+

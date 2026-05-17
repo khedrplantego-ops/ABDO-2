@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Mic, Send, Plus, Trash2, Phone, PhoneOff, MessageSquare,
   Image, BarChart3, FileText, ChevronRight, Bot, User, Loader2, X, MicOff,
-  Download, Copy, Check, ExternalLink, Hash, Package, DollarSign,
+  Download, Copy, Check, ExternalLink, Hash, Package, DollarSign, ChevronDown,
+  Sparkles, Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "wouter";
@@ -60,6 +61,14 @@ function parseBOQ(text: string): BOQItem[] {
   return items.slice(0, 30);
 }
 
+type ChatModel = "gpt" | "gemini" | "deepseek";
+
+const CHAT_MODELS: Array<{ id: ChatModel; name: string; badge: string; color: string; endpoint: string }> = [
+  { id: "gpt",      name: "GPT-5.4",           badge: "OpenAI",   color: "#10a37f", endpoint: "openai" },
+  { id: "gemini",   name: "Gemini 3.1 Pro",    badge: "Google",   color: "#4285F4", endpoint: "gemini" },
+  { id: "deepseek", name: "DeepSeek V4 Pro",   badge: "DeepSeek", color: "#8B5CF6", endpoint: "openrouter" },
+];
+
 export default function AiTools() {
   const { t, isRTL } = useI18n();
   const qc = useQueryClient();
@@ -75,6 +84,8 @@ export default function AiTools() {
   const [voiceText, setVoiceText]     = useState("");
   const [boqRaw, setBoqRaw]           = useState("");
   const [copied, setCopied]           = useState(false);
+  const [chatModel, setChatModel]     = useState<ChatModel>("gpt");
+  const [showModelPicker, setShowModelPicker] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const TABS = [
@@ -119,6 +130,8 @@ export default function AiTools() {
     qc.invalidateQueries({ queryKey: getListOpenaiConversationsQueryKey() });
   };
 
+  const currentChatModel = CHAT_MODELS.find(m => m.id === chatModel)!;
+
   const sendMessage = useCallback(async (text?: string, sessionId?: number) => {
     const msgText = text ?? inputText;
     const sid = sessionId ?? activeId;
@@ -127,9 +140,10 @@ export default function AiTools() {
     setIsStreaming(true);
     setStreamContent("");
     const isBOQ = /boq|كميات|quantities|materials|cost|bill of/i.test(msgText);
+    const endpoint = CHAT_MODELS.find(m => m.id === chatModel)?.endpoint ?? "openai";
     try {
       const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-      const res = await fetch(`${base}/api/openai/conversations/${sid}/messages`, {
+      const res = await fetch(`${base}/api/${endpoint}/conversations/${sid}/messages`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: msgText }),
       });
@@ -316,6 +330,43 @@ export default function AiTools() {
 
               {/* Input bar */}
               <div className="glass-panel" style={{ padding: "16px 24px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                {/* Model picker row */}
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
+                  <div style={{ position: "relative" }}>
+                    <button
+                      onClick={() => setShowModelPicker(p => !p)}
+                      className="btn btn-ghost btn-sm"
+                      style={{ gap: "6px", paddingInline: "10px", height: 30, fontSize: "12px", borderRadius: "8px", border: `1px solid ${currentChatModel.color}33` }}
+                    >
+                      <Sparkles style={{ width: 12, height: 12, color: currentChatModel.color }} />
+                      <span style={{ color: currentChatModel.color, fontWeight: 600 }}>{currentChatModel.name}</span>
+                      <ChevronDown style={{ width: 12, height: 12, opacity: 0.5 }} />
+                    </button>
+                    <AnimatePresence>
+                      {showModelPicker && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }}
+                          style={{ position: "absolute", bottom: "calc(100% + 6px)", left: 0, zIndex: 50, background: "hsl(var(--card))", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px", padding: "6px", minWidth: 200, boxShadow: "0 8px 32px rgba(0,0,0,0.4)" }}
+                        >
+                          {CHAT_MODELS.map(m => (
+                            <button
+                              key={m.id}
+                              onClick={() => { setChatModel(m.id); setShowModelPicker(false); }}
+                              style={{ display: "flex", alignItems: "center", gap: "10px", width: "100%", padding: "8px 12px", borderRadius: "8px", background: chatModel === m.id ? `${m.color}22` : "transparent", border: "none", cursor: "pointer", textAlign: "start" }}
+                            >
+                              <Zap style={{ width: 14, height: 14, color: m.color, flexShrink: 0 }} />
+                              <div>
+                                <div style={{ fontSize: "13px", fontWeight: 600, color: "hsl(var(--foreground))" }}>{m.name}</div>
+                                <div style={{ fontSize: "11px", color: "hsl(var(--muted-foreground))" }}>{m.badge}</div>
+                              </div>
+                              {chatModel === m.id && <Check style={{ width: 12, height: 12, color: m.color, marginInlineStart: "auto" }} />}
+                            </button>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
                 <div style={{ display: "flex", gap: "10px", alignItems: "flex-end" }}>
                   <button onClick={openCall} className="btn btn-ghost btn-sm" style={{ flexShrink: 0, width: 44, height: 44, padding: 0, justifyContent: "center" }}>
                     <Mic style={{ width: 16, height: 16 }} />
@@ -331,7 +382,7 @@ export default function AiTools() {
                   <button
                     onClick={() => sendMessage()} disabled={!inputText.trim() || isStreaming}
                     className="btn btn-primary btn-sm"
-                    style={{ flexShrink: 0, width: 44, height: 44, padding: 0, justifyContent: "center" }}
+                    style={{ flexShrink: 0, width: 44, height: 44, padding: 0, justifyContent: "center", background: currentChatModel.color, borderColor: currentChatModel.color }}
                   >
                     <Send style={{ width: 16, height: 16, transform: isRTL ? "rotate(180deg)" : undefined }} />
                   </button>
